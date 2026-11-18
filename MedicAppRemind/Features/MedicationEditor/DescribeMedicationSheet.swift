@@ -55,7 +55,7 @@ struct DescribeMedicationSheet: View {
                             .foregroundStyle(.red)
                             .accessibilityLabel("Error: \(DraftParserError.couldNotParse.errorDescription ?? "")")
                     } else {
-                        Text("Con tus palabras: qué tomas, cuándo y cuántas te quedan. Tú revisas los datos antes de guardar.")
+                        Text("Escribe, o dicta con el micrófono del teclado, con tus palabras: cómo se llama, cuántas tomas, cuándo y cuántas te quedan. Tú revisas antes de guardar.")
                     }
                 }
 
