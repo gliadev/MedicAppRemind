@@ -1,7 +1,8 @@
 # Capturas del README
 
-Los `.png` de esta carpeta son **placeholders** (color sólido). Sustituye cada uno
-por la captura real **manteniendo el nombre** y el README raíz se actualiza solo.
+Capturas reales del simulador (iPhone 18 Pro, 402×874, 2026-12-02). Las usan el
+README raíz y la web (`docs/index.html`, `docs/eu/`). Para actualizarlas, sustituye
+cada archivo **manteniendo el nombre**.
 
 | Archivo | Qué capturar | Notas |
 |---|---|---|

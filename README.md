@@ -23,10 +23,6 @@ para pacientes crónicos y personas mayores.
 
 ## 📸 Capturas
 
-> Las imágenes de esta sección son **placeholders**. Sustituye cada archivo en
-> `docs/screenshots/` por la captura real (mismo nombre) y se actualizan solas —
-> no hace falta tocar este README.
-
 | Hoy | Medicamentos | Detalle |
 |:---:|:---:|:---:|
 | <img src="docs/screenshots/01-hoy.png" width="230" /> | <img src="docs/screenshots/02-lista.png" width="230" /> | <img src="docs/screenshots/03-detalle.png" width="230" /> |
