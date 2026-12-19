@@ -127,6 +127,6 @@ _Pendiente de definir._
 
 Hecho con 💙 para quien no puede permitirse olvidar una toma.
 
-**gliadev** · gliatem@gmail.com
+**gliadev** · support@gliadev.dev
 
 </div>
