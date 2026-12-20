@@ -32,19 +32,16 @@ extension DoseSchedule {
     /// The `Date` instances at which this schedule fires on `date`.
     ///
     /// Delegates to `doseTriggerComponents` for the hour/minute pattern, then
-    /// stamps those times onto the calendar date given. `isActive` handles the
-    /// weekday filter so callers get a clean list of concrete instants without
-    /// any weekday component in the returned dates.
+    /// stamps those times onto the calendar date given with `Calendar.doseInstant`,
+    /// the formula the notification response and Siri share (F11.S5). `isActive`
+    /// handles the weekday filter so callers get a clean list of concrete instants
+    /// without any weekday component in the returned dates.
     ///
     /// Returns an empty array when the schedule is inactive on `date`.
     func fireTimes(on date: Date, calendar: Calendar = .current) -> [Date] {
         guard isActive(on: date, calendar: calendar) else { return [] }
-        let dayBase = calendar.dateComponents([.year, .month, .day], from: date)
         return doseTriggerComponents(calendar: calendar).compactMap { component in
-            var dc = dayBase
-            dc.hour = component.hour
-            dc.minute = component.minute
-            return calendar.date(from: dc)
+            calendar.doseInstant(on: date, at: component)
         }
     }
 }

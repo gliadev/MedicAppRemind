@@ -136,18 +136,17 @@ private struct TodayContentView: View {
 
     // MARK: - Actions
 
+    /// Logs the slot's dose through the same path as the notification and Siri, so the
+    /// dose is one occurrence (`slot.id`) whichever path logs it first.
     private func toggleDose(_ slot: DoseSlot) {
         guard let store, !slot.isTaken else { return }
         Task {
-            let log = IntakeLog(
-                id: slot.id,
+            _ = try? await logScheduledDose(
                 medicationID: slot.medicationID,
                 scheduledAt: slot.scheduledAt,
                 takenAt: .now,
-                status: .taken,
-                pillsTaken: slot.pillsPerDose
+                using: store
             )
-            _ = try? await store.recordIntake(log, decrementingStockBy: slot.pillsPerDose)
         }
     }
 }

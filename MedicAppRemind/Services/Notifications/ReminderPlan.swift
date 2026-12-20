@@ -45,6 +45,9 @@ struct PlannedReminder: Equatable, Sendable {
     /// The instant this reminder next fires — used only to order reminders under the
     /// `maxPending` cap. Nearest first.
     var nextFireDate: Date
+    /// Which dose a dose reminder is for, carried in its payload so "Tomada" lands on
+    /// the occurrence Hoy shows (F11.S5). `nil` for low-stock and expiry alerts.
+    var occurrence: DoseOccurrenceReference? = nil
 }
 
 /// Expands medication plans into the local reminders to schedule, nearest first and
@@ -86,7 +89,8 @@ private func doseReminders(for plan: MedicationPlan, from referenceDate: Date, c
                 kind: .dose,
                 component: component,
                 repeats: true,
-                nextFireDate: next
+                nextFireDate: next,
+                occurrence: .timeOfDay(hour: component.hour ?? 0, minute: component.minute ?? 0)
             )
         }
     }

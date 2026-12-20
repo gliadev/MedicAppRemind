@@ -24,6 +24,9 @@ struct MedicationDetailView: View {
 
     @State private var isRecording = false
     @State private var errorMessage: String?
+    /// Why the last "Registrar toma" wrote nothing (D1): that dose was already logged,
+    /// or there is none today. `nil` after a dose is recorded.
+    @State private var doseStatusMessage: String?
     @State private var showingEditor = false
 
     let medicationID: UUID
@@ -201,35 +204,53 @@ struct MedicationDetailView: View {
 
     @ViewBuilder
     private func registerDoseButton(for medication: Medication) -> some View {
-        Button("Registrar toma", systemImage: "checkmark.circle") {
-            Task { await recordDose(for: medication) }
+        VStack(spacing: 0) {
+            if let doseStatusMessage {
+                Text(doseStatusMessage)
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(.regularMaterial, in: .rect(cornerRadius: 12))
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+            }
+            Button("Registrar toma", systemImage: "checkmark.circle") {
+                Task { await recordDose(for: medication) }
+            }
+            .buttonStyle(.glassProminent)
+            .controlSize(.large)
+            .frame(maxWidth: .infinity)
+            .padding()
+            .disabled(isRecording || store == nil)
+            .accessibilityHint("Resta una pastilla del stock y registra la toma")
         }
-        .buttonStyle(.glassProminent)
-        .controlSize(.large)
-        .frame(maxWidth: .infinity)
-        .padding()
-        .disabled(isRecording || store == nil)
-        .accessibilityHint("Resta una pastilla del stock y registra la toma")
     }
 
     // MARK: - Dose recording
 
+    /// Logs today's dose nearest to now (D1), the same dose Hoy shows, so it is never
+    /// discounted twice. When nothing is written, a note above the button and a
+    /// VoiceOver announcement say why.
     private func recordDose(for medication: Medication) async {
         guard let store else { return }
-        let remainingAfter = max(0, medication.currentStock - medication.pillsPerDose)
-        let log = IntakeLog(
-            id: UUID(),
-            medicationID: medication.id,
-            scheduledAt: .now,
-            takenAt: .now,
-            status: .taken,
-            pillsTaken: medication.pillsPerDose
-        )
         isRecording = true
         defer { isRecording = false }
         do {
-            _ = try await store.recordIntake(log, decrementingStockBy: medication.pillsPerDose)
-            let announcement = medication.doseRegisteredAnnouncement(remainingAfter: remainingAfter)
+            let logged = try await logNearestDose(medicationID: medication.id, using: store, at: .now)
+            let announcement: String
+            switch logged.outcome {
+            case .recorded:
+                doseStatusMessage = nil
+                announcement = medication.doseRegisteredAnnouncement(remainingAfter: logged.remainingPills)
+            case .alreadyRecorded(let scheduledAt):
+                let time = scheduledAt.formatted(date: .omitted, time: .shortened)
+                announcement = String(localized: "La toma de \(time) ya estaba registrada.")
+                doseStatusMessage = announcement
+            case .noDoseToday:
+                announcement = String(localized: "Hoy no hay tomas previstas.")
+                doseStatusMessage = announcement
+            }
             AccessibilityNotification.Announcement(announcement).post()
         } catch {
             errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription

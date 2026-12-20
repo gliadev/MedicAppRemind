@@ -3,9 +3,12 @@
 //  MedicAppRemind
 //
 //  F5.S2 — "Registrar toma" for Siri and Shortcuts. A thin facade: it resolves the
-//  shared store and delegates the clinical work to `logDose`, then formats the
+//  shared store and delegates the clinical work to `logNearestDose`, then formats the
 //  spoken confirmation. The write lands in the shared container, so the app's
 //  `@Query` reflects it immediately.
+//
+//  F11.S5 — Siri logs today's dose nearest to now (D1) and says which one. When that
+//  dose is already logged, or there is none today, it writes nothing and says so.
 //
 
 import AppIntents
@@ -28,8 +31,20 @@ struct LogDoseIntent: AppIntent {
         guard let store = MedicationStoreActor.shared else {
             throw IntentError.medicationNotFound
         }
-        let outcome = try await logDose(medicationID: medication.id, using: store, at: .now)
-        let pills = pillCountText(outcome.remainingPills)
-        return .result(dialog: "Registrada la toma de \(outcome.medicationName). Te quedan \(pills).")
+        let logged = try await logNearestDose(medicationID: medication.id, using: store, at: .now)
+        let name = logged.medicationName
+        let dialog: IntentDialog
+        switch logged.outcome {
+        case .recorded(let scheduledAt):
+            let time = scheduledAt.formatted(date: .omitted, time: .shortened)
+            let pills = pillCountText(logged.remainingPills)
+            dialog = "Registrada la toma de \(name) de \(time). Te quedan \(pills)."
+        case .alreadyRecorded(let scheduledAt):
+            let time = scheduledAt.formatted(date: .omitted, time: .shortened)
+            dialog = "La toma de \(name) de \(time) ya estaba registrada. No he descontado nada."
+        case .noDoseToday:
+            dialog = "Hoy no tienes tomas previstas de \(name). No he registrado nada."
+        }
+        return .result(dialog: dialog)
     }
 }

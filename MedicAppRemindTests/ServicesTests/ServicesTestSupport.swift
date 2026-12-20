@@ -18,6 +18,15 @@ func utcCalendar() throws -> Calendar {
     return calendar
 }
 
+/// Gregorian calendar pinned to Europe/Madrid, the app's main market, for tests where
+/// local wall-clock times matter: Hoy's dose instants, the notification's dose and the
+/// daylight-saving changes (29 March and 25 October 2026).
+func madridCalendar() throws -> Calendar {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try #require(TimeZone(identifier: "Europe/Madrid"))
+    return calendar
+}
+
 /// Parses an ISO-8601 instant for fixtures. Never the wall clock.
 func isoDate(_ iso: String) throws -> Date {
     try Date(iso, strategy: .iso8601)

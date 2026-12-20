@@ -45,7 +45,11 @@ actor NotificationService {
             let trigger = UNCalendarNotificationTrigger(dateMatching: reminder.component, repeats: reminder.repeats)
             let request = UNNotificationRequest(
                 identifier: reminder.identifier,
-                content: Self.notificationContent(for: reminder.kind, medication: medication),
+                content: Self.notificationContent(
+                    for: reminder.kind,
+                    medication: medication,
+                    occurrence: reminder.occurrence
+                ),
                 trigger: trigger
             )
             try? await center.add(request)
@@ -62,14 +66,17 @@ actor NotificationService {
     /// Schedules a one-shot reminder `DoseAction.snoozeInterval` from now for the
     /// "Posponer" action. Replaces any pending snooze for the same medication so
     /// repeated postponing never stacks.
-    func scheduleSnooze(for medication: Medication) async {
+    ///
+    /// - Parameter occurrence: the scheduled instant of the postponed dose. The snooze
+    ///   carries it, so "Tomada" on the snooze logs that dose and not a new one (F11.S5).
+    func scheduleSnooze(for medication: Medication, occurrence: Date) async {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [medication.snoozeIdentifier])
         let seconds = Double(DoseAction.snoozeInterval.components.seconds)
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, seconds), repeats: false)
         let request = UNNotificationRequest(
             identifier: medication.snoozeIdentifier,
-            content: Self.notificationContent(for: .dose, medication: medication),
+            content: Self.notificationContent(for: .dose, medication: medication, occurrence: .instant(occurrence)),
             trigger: trigger
         )
         try? await center.add(request)
@@ -77,6 +84,8 @@ actor NotificationService {
 
     /// The localized content of a reminder: title, body, sound, the `medicationID` in
     /// `userInfo` for the F3.S3 deep-link, and the actionable category on dose reminders.
+    /// A dose reminder's `occurrence` also goes into `userInfo` (F11.S5), so the response
+    /// identifies the dose and not just the medication.
     ///
     /// Title and body are intentionally generic — medication names and doses are clinical
     /// data and must not appear on the lock screen. The deep-link in `userInfo` routes the
@@ -88,6 +97,7 @@ actor NotificationService {
     static nonisolated func notificationContent(
         for kind: PlannedReminder.Kind,
         medication: Medication,
+        occurrence: DoseOccurrenceReference? = nil,
         locale: Locale = .current
     ) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
@@ -104,7 +114,7 @@ actor NotificationService {
             content.body = localized("Revisa la caducidad de tu medicación.", locale: locale)
         }
         content.sound = .default
-        content.userInfo = DosePayload(medicationID: medication.id).userInfo
+        content.userInfo = DosePayload(medicationID: medication.id, occurrence: occurrence).userInfo
         return content
     }
 
