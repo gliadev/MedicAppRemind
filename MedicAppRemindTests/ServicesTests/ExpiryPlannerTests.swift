@@ -8,6 +8,9 @@
 //  instants (F11.S9: no longer derived from the production constants) with an injected
 //  UTC calendar.
 //
+//  F11.S5 (bug 6) — When today's 09:00 has already passed, an alert "for today" moves to
+//  tomorrow at 09:00 instead of a past instant that never fires.
+//
 
 import Testing
 import Foundation
@@ -62,6 +65,35 @@ struct ExpiryPlannerTests {
 
         let expectedToday = try isoDate("2026-06-09T09:00:00Z")
         #expect(alerts == [ExpiryAlert(kind: .onExpiry, date: expectedToday)])
+    }
+
+    @Test("Inside the window after 09:00, the heads-up moves to tomorrow at 09:00")
+    func insideWindowAfterNineWarnsTomorrow() throws {
+        let calendar = try utcCalendar()
+        let reference = try isoDate("2026-06-09T10:00:00Z") // today's 09:00 has passed (bug 6)
+        let expiry = try isoDate("2026-06-19T00:00:00Z")
+        let med = makeMedication(expiryDate: expiry)
+
+        let alerts = med.expiryAlerts(from: reference, calendar: calendar)
+
+        let expectedUpcoming = try isoDate("2026-06-10T09:00:00Z")
+        let expectedOnExpiry = try isoDate("2026-06-19T09:00:00Z")
+        #expect(alerts == [
+            ExpiryAlert(kind: .upcoming, date: expectedUpcoming),
+            ExpiryAlert(kind: .onExpiry, date: expectedOnExpiry)
+        ])
+    }
+
+    @Test("An already-expired box checked after 09:00 alerts once, tomorrow at 09:00")
+    func alreadyExpiredAfterNineAlertsTomorrowOnce() throws {
+        let calendar = try utcCalendar()
+        let reference = try isoDate("2026-06-09T10:00:00Z")
+        let med = makeMedication(expiryDate: try isoDate("2026-05-01T00:00:00Z"))
+
+        let alerts = med.expiryAlerts(from: reference, calendar: calendar)
+
+        let expectedTomorrow = try isoDate("2026-06-10T09:00:00Z")
+        #expect(alerts == [ExpiryAlert(kind: .onExpiry, date: expectedTomorrow)])
     }
 
     @Test("No stored expiry yields no alerts")

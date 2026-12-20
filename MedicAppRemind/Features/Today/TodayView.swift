@@ -137,16 +137,18 @@ private struct TodayContentView: View {
     // MARK: - Actions
 
     /// Logs the slot's dose through the same path as the notification and Siri, so the
-    /// dose is one occurrence (`slot.id`) whichever path logs it first.
+    /// dose is one occurrence (`slot.id`) whichever path logs it first. Stock moved, so
+    /// the low-stock alert is reprogrammed.
     private func toggleDose(_ slot: DoseSlot) {
         guard let store, !slot.isTaken else { return }
         Task {
-            _ = try? await logScheduledDose(
+            let didRecord = (try? await logScheduledDose(
                 medicationID: slot.medicationID,
                 scheduledAt: slot.scheduledAt,
                 takenAt: .now,
                 using: store
-            )
+            )) ?? false
+            if didRecord { await NotificationService.shared.refreshAllReminders() }
         }
     }
 }

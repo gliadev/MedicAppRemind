@@ -93,6 +93,22 @@ actor MedicationStoreActor {
         try modelContext.save()
     }
 
+    /// Applies `changes` and saves them as one write: all or nothing.
+    ///
+    /// A `save()` that throws keeps the pending changes in the context, so the next,
+    /// unrelated save would persist a half-applied write. On any failure, from `changes`
+    /// or from the save, this rolls the context back (`ModelContext.rollback()` discards
+    /// pending inserts and deletes and restores changed models) and rethrows (F11.S5).
+    func saveOrRollback(_ changes: () throws -> Void) throws {
+        do {
+            try changes()
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            throw error
+        }
+    }
+
     // MARK: - Helpers
 
     private func existingMedication(id: UUID) throws -> MedicationModel? {

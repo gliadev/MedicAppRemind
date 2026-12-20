@@ -6,6 +6,7 @@
 //  a heads-up `expiryWarningLeadDays` before expiry and one on the expiry day, each fired
 //  at a fixed morning hour and clamped to today when already past. The NotificationService
 //  turns these into one-shot triggers (the "effect"). No UserNotifications import.
+//  F11.S5 — "Today" after 09:00 means tomorrow at 09:00, never a past instant (bug 6).
 //
 
 import Foundation
@@ -33,7 +34,8 @@ extension Medication {
 
     /// The reminders for this medication's approaching expiry: a heads-up
     /// `expiryWarningLeadDays` before it and one on the expiry day, each at
-    /// `expiryAlertHour` and clamped to today when already in the past. When both collapse
+    /// `expiryAlertHour`. One already in the past, or whose morning has already passed,
+    /// moves to the next `expiryAlertHour` still ahead (F11.S5, bug 6). When both collapse
     /// to the same instant (already expired) only the on-expiry alert is kept. Empty when
     /// no expiry is known.
     ///
@@ -44,15 +46,8 @@ extension Medication {
         else {
             return []
         }
-        let today = calendar.startOfDay(for: referenceDate)
-
-        func alertInstant(onDayOf day: Date) -> Date? {
-            let clampedDay = max(calendar.startOfDay(for: day), today)
-            return calendar.date(bySettingHour: Self.expiryAlertHour, minute: 0, second: 0, of: clampedDay)
-        }
-
-        guard let upcoming = alertInstant(onDayOf: warningDay),
-              let onExpiry = alertInstant(onDayOf: expiryDate) else {
+        guard let upcoming = calendar.alertInstant(onDayOf: warningDay, atHour: Self.expiryAlertHour, after: referenceDate),
+              let onExpiry = calendar.alertInstant(onDayOf: expiryDate, atHour: Self.expiryAlertHour, after: referenceDate) else {
             return []
         }
         if upcoming == onExpiry {

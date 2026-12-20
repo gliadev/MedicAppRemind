@@ -36,6 +36,8 @@ struct LogDoseIntent: AppIntent {
         let dialog: IntentDialog
         switch logged.outcome {
         case .recorded(let scheduledAt):
+            // Stock moved, so the low-stock alert is reprogrammed.
+            await NotificationService.shared.refreshAllReminders()
             let time = scheduledAt.formatted(date: .omitted, time: .shortened)
             let pills = pillCountText(logged.remainingPills)
             dialog = "Registrada la toma de \(name) de \(time). Te quedan \(pills)."

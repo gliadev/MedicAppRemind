@@ -63,8 +63,7 @@ final class NotificationCoordinator: NSObject {
             using: store
         )) ?? false
         guard didRecord else { return }
-        let plans = (try? await store.fetchPlans()) ?? []
-        await notificationService.refreshAllReminders(for: plans)
+        await notificationService.refreshAllReminders()
     }
 
     /// Reschedules the reminder a few minutes out for the "Posponer" action. The snooze

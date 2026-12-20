@@ -71,14 +71,13 @@ struct RootView: View {
     private func bootstrapNotifications() async {
         syncMonitor.start()
         guard coordinator == nil else { return }
-        let service = NotificationService()
+        let service = NotificationService.shared
         let coordinator = NotificationCoordinator(store: store, notificationService: service, router: router)
         self.coordinator = coordinator
 
         UNUserNotificationCenter.current().delegate = coordinator
         await service.registerDoseCategory()
         _ = await service.requestAuthorization()
-        let plans = (try? await store.fetchPlans()) ?? []
-        await service.refreshAllReminders(for: plans)
+        await service.refreshAllReminders()
     }
 }

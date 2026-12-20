@@ -243,6 +243,8 @@ struct MedicationDetailView: View {
             case .recorded:
                 doseStatusMessage = nil
                 announcement = medication.doseRegisteredAnnouncement(remainingAfter: logged.remainingPills)
+                // Stock moved, so the low-stock alert is reprogrammed.
+                await NotificationService.shared.refreshAllReminders()
             case .alreadyRecorded(let scheduledAt):
                 let time = scheduledAt.formatted(date: .omitted, time: .shortened)
                 announcement = String(localized: "La toma de \(time) ya estaba registrada.")
