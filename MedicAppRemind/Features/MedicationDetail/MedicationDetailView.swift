@@ -86,6 +86,16 @@ struct MedicationDetailView: View {
                 .listRowInsets(EdgeInsets())
             }
 
+            // At accessibility sizes the button is too tall to float over the content,
+            // so it becomes a row right after the stock cards.
+            if dynamicTypeSize.isAccessibilitySize {
+                Section {
+                    registerDoseControls(for: medication)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
+            }
+
             ForEach(schedules.indices, id: \.self) { i in
                 let schedule = schedules[i]
                 let times = schedule.displayDoseTimes()
@@ -123,8 +133,12 @@ struct MedicationDetailView: View {
         .sheet(isPresented: $showingEditor) {
             MedicationEditorView(medication: medication, schedule: schedules.first)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            registerDoseButton(for: medication)
+        // safeAreaBar (not safeAreaInset): besides making room, it extends the scroll edge
+        // effect, so content passing under the floating button blurs instead of mixing with it.
+        .safeAreaBar(edge: .bottom, spacing: 0) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                registerDoseControls(for: medication)
+            }
         }
     }
 
@@ -202,8 +216,10 @@ struct MedicationDetailView: View {
 
     // MARK: - Primary action button
 
+    /// The button plus the note explaining why a tap wrote nothing. Shown as a floating
+    /// bar at regular sizes and as a list row at accessibility sizes.
     @ViewBuilder
-    private func registerDoseButton(for medication: Medication) -> some View {
+    private func registerDoseControls(for medication: Medication) -> some View {
         VStack(spacing: 0) {
             if let doseStatusMessage {
                 Text(doseStatusMessage)
