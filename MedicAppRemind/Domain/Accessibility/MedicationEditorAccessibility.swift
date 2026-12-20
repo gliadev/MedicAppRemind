@@ -24,8 +24,8 @@ extension EditorField {
     /// Returns the highest-priority field that should receive VoiceOver focus,
     /// given the set of active validation errors. Returns `nil` when there are none.
     ///
-    /// Priority mirrors the validation order in `Medication.validated()`:
-    /// name → pillsPerDose → stock → schedule.
+    /// Priority follows the editor's top-to-bottom field order, so focus lands on the
+    /// first invalid field the user sees: name → pillsPerDose → stock → schedule.
     static func firstInvalidField(for errors: Set<ValidationError>) -> EditorField? {
         if errors.contains(.emptyName)               { return .name }
         if errors.contains(.nonPositivePillsPerDose) { return .pillsPerDose }

@@ -23,7 +23,7 @@ struct ScheduleReminderWriteTests {
     @Test("Adding a time to a medication with no schedule creates a daily schedule")
     func addsTimeCreatingSchedule() async throws {
         let store = try makeStore()
-        try await store.upsert(makeMedication())
+        try await store.seed(makeMedication())
 
         let plan = try #require(
             try await store.addDoseTime(DateComponents(hour: 20, minute: 0), toMedication: medicationFixtureID)
@@ -37,7 +37,7 @@ struct ScheduleReminderWriteTests {
     @Test("Adding more times appends in order and never duplicates")
     func appendsWithoutDuplicates() async throws {
         let store = try makeStore()
-        try await store.upsert(makeMedication())
+        try await store.seed(makeMedication())
 
         _ = try await store.addDoseTime(DateComponents(hour: 20, minute: 0), toMedication: medicationFixtureID)
         _ = try await store.addDoseTime(DateComponents(hour: 9, minute: 0), toMedication: medicationFixtureID)

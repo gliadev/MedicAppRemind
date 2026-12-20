@@ -23,6 +23,19 @@ func isoDate(_ iso: String) throws -> Date {
     try Date(iso, strategy: .iso8601)
 }
 
+/// Test double for `MedicationDraftParsing` (F10): returns a fixed draft or throws the
+/// single public parser error, as configured. Used by `DescribeFlowTests`; no test ever
+/// invokes the real on-device model.
+struct FakeDraftParser: MedicationDraftParsing {
+    var isAvailable: Bool = true
+    var result: MedicationDraft?
+
+    func parseDraft(from text: String) async throws -> MedicationDraft {
+        guard let result else { throw DraftParserError.couldNotParse }
+        return result
+    }
+}
+
 /// Pairs a medication with its schedules — the reminder planner's input unit.
 func makePlan(_ medication: Medication, _ schedules: [DoseSchedule]) -> MedicationPlan {
     MedicationPlan(medication: medication, schedules: schedules)

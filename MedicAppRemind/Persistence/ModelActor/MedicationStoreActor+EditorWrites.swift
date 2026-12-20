@@ -16,8 +16,10 @@ extension MedicationStoreActor {
     /// existing record; it never creates a duplicate. Extra schedules beyond the
     /// first are left untouched so that `addDoseTime` (F5.S2) data is not lost.
     func upsert(_ medication: Medication, schedule: DoseSchedule) throws {
+        // Capture only the id: a predicate's captured values must be Codable.
+        let id = medication.id
         var medDescriptor = FetchDescriptor<MedicationModel>(
-            predicate: #Predicate { $0.id == medication.id }
+            predicate: #Predicate { $0.id == id }
         )
         medDescriptor.fetchLimit = 1
         let medModel: MedicationModel

@@ -546,15 +546,6 @@ struct MedicationEditorView: View {
         return calendar.date(from: merged) ?? base
     }
 
-    private func collectValidationErrors(medication: Medication, schedule: DoseSchedule) -> Set<ValidationError> {
-        var errors: Set<ValidationError> = []
-        if !medication.name.contains(where: { !$0.isWhitespace }) { errors.insert(.emptyName) }
-        if medication.currentStock < 0                             { errors.insert(.negativeStock) }
-        if medication.pillsPerDose <= 0                           { errors.insert(.nonPositivePillsPerDose) }
-        do { try schedule.validated() } catch let e as ValidationError { errors.insert(e) } catch { }
-        return errors
-    }
-
     // MARK: - Save
 
     private func save() async {
@@ -590,7 +581,8 @@ struct MedicationEditorView: View {
             endDate: existingSchedule?.endDate
         )
 
-        let errors = collectValidationErrors(medication: medication, schedule: schedule)
+        // The rules live in Domain; the editor only shows every failure at once.
+        let errors = medication.validationErrors.union(schedule.validationErrors)
         guard errors.isEmpty else {
             validationErrors = errors
             focusedField = EditorField.firstInvalidField(for: errors)

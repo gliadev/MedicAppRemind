@@ -2,9 +2,10 @@
 //  MedicationStoreActorTests.swift
 //  MedicAppRemindTests
 //
-//  F2.S2 — The store actor persists and reads back domain value types only,
-//  upserts idempotently by id, clamps stock at zero, and serializes concurrent
-//  writes. In-memory store only.
+//  F2.S2 — The store actor persists and reads back domain value types only.
+//  F11.S9 — Rewritten against the methods production calls: the editor's
+//  `upsert(_:schedule:)`, the planner's `fetchPlans()`, the calendar's `plan(id:)`
+//  and `delete(id:)` (wired in F11.S11). In-memory store only.
 //
 
 import Testing
@@ -16,90 +17,143 @@ import SwiftData
 struct MedicationStoreActorTests {
 
     /// Fresh in-memory store + actor for one test, with nothing leaking between tests.
-    private func makeStore() throws -> MedicationStoreActor {
+    /// The controller is returned too, so a test can verify through a second context.
+    private func makeStore() throws -> (controller: PersistenceController, store: MedicationStoreActor) {
         let controller = try PersistenceController(inMemory: true)
-        return MedicationStoreActor(modelContainer: controller.container)
+        return (controller, MedicationStoreActor(modelContainer: controller.container))
     }
 
-    @Test("Upsert then fetch returns an equal domain value")
-    func upsertThenFetchRoundTrips() async throws {
-        let store = try makeStore()
+    private let morningAndNight = makeSchedule(
+        .daily,
+        times: [DateComponents(hour: 8, minute: 0), DateComponents(hour: 21, minute: 0)]
+    )
+
+    // MARK: - upsert(_:schedule:) — the editor's "Guardar"
+
+    @Test("Saving a new medication stores it together with its schedule")
+    func upsertWithScheduleCreatesBoth() async throws {
+        let (_, store) = try makeStore()
         let medication = makeMedication(currentStock: 20)
 
-        try await store.upsert(medication)
+        try await store.upsert(medication, schedule: morningAndNight)
 
-        #expect(try await store.fetchAll() == [medication])
+        let plan = try #require(try await store.plan(id: medicationFixtureID))
+        #expect(plan.medication == medication)
+        #expect(plan.schedules == [morningAndNight])
     }
 
-    @Test("Upsert on an existing id updates in place, never duplicates")
-    func upsertOnExistingIdUpdatesWithoutDuplicating() async throws {
-        let store = try makeStore()
+    @Test("Saving the same id again updates in place and replaces the schedule, never duplicates")
+    func upsertWithScheduleUpdatesInPlace() async throws {
+        let (_, store) = try makeStore()
+        let evening = makeSchedule(.daily, times: [DateComponents(hour: 21, minute: 0)])
 
-        try await store.upsert(makeMedication(currentStock: 30))
-        try await store.upsert(makeMedication(currentStock: 12))
+        try await store.upsert(makeMedication(currentStock: 30), schedule: morningAndNight)
+        try await store.upsert(makeMedication(currentStock: 12), schedule: evening)
 
-        let all = try await store.fetchAll()
-        #expect(all.count == 1)
-        #expect(all.first?.currentStock == 12)
+        let plans = try await store.fetchPlans()
+        #expect(plans.count == 1)
+        #expect(plans.first?.medication.currentStock == 12)
+        #expect(plans.first?.schedules == [evening])
     }
 
-    @Test("Decrement subtracts from stock and clamps at zero")
-    func decrementStockSubtractsAndClampsAtZero() async throws {
-        let store = try makeStore()
-        try await store.upsert(makeMedication(currentStock: 10))
+    @Test("Saving a medication that was seeded without a schedule attaches one")
+    func upsertWithScheduleAttachesToScheduleless() async throws {
+        let (_, store) = try makeStore()
+        try await store.seed(makeMedication())
 
-        try await store.decrementStock(medicationID: medicationFixtureID, by: 3)
-        #expect(try await store.fetchAll().first?.currentStock == 7)
+        try await store.upsert(makeMedication(), schedule: morningAndNight)
 
-        try await store.decrementStock(medicationID: medicationFixtureID, by: 100)
-        #expect(try await store.fetchAll().first?.currentStock == 0)
+        let plan = try #require(try await store.plan(id: medicationFixtureID))
+        #expect(plan.schedules == [morningAndNight])
     }
 
-    @Test("Delete removes the medication and cascades to its children")
-    func deleteRemovesMedication() async throws {
-        let store = try makeStore()
-        try await store.upsert(makeMedication())
-
-        try await store.delete(id: medicationFixtureID)
-
-        #expect(try await store.fetchAll().isEmpty)
-    }
-
-    @Test("Appending a log to a missing medication throws an orphan error")
-    func appendIntakeLogToMissingMedicationThrows() async throws {
-        let store = try makeStore()
-
-        await #expect(throws: PersistenceError.orphanIntakeLog) {
-            try await store.appendIntakeLog(makeIntakeLog())
-        }
-    }
-
-    @MainActor
-    @Test("Appending a log attaches it to its medication")
-    func appendIntakeLogAttachesToMedication() async throws {
-        let controller = try PersistenceController(inMemory: true)
-        let store = MedicationStoreActor(modelContainer: controller.container)
-        try await store.upsert(makeMedication())
-
-        try await store.appendIntakeLog(makeIntakeLog(takenAt: domainFixtureDate, status: .taken, pillsTaken: 1))
-
-        let logCount = try controller.mainContext.fetchCount(FetchDescriptor<IntakeLogModel>())
-        #expect(logCount == 1)
-    }
-
-    @Test("Fifty concurrent upserts of distinct ids end as fifty distinct rows")
+    @Test("Fifty concurrent saves of distinct ids end as fifty plans with one schedule each")
     func concurrentUpsertsProduceDistinctEntries() async throws {
-        let store = try makeStore()
+        let (_, store) = try makeStore()
+        let schedule = morningAndNight
 
         try await withThrowingTaskGroup(of: Void.self) { group in
             for index in 0..<50 {
                 group.addTask {
-                    try await store.upsert(makeMedication(id: UUID(), name: "Med \(index)"))
+                    try await store.upsert(makeMedication(id: UUID(), name: "Med \(index)"), schedule: schedule)
                 }
             }
             try await group.waitForAll()
         }
 
-        #expect(try await store.fetchAll().count == 50)
+        let plans = try await store.fetchPlans()
+        #expect(plans.count == 50)
+        #expect(plans.allSatisfy { $0.schedules == [schedule] })
+    }
+
+    // MARK: - fetchPlans() — the reminder planner's input
+
+    @Test("Plans come sorted by name, and a medication without a schedule has none")
+    func fetchPlansSortsByNameAndKeepsSchedulelessMedication() async throws {
+        let (_, store) = try makeStore()
+        try await store.seed(makeMedication(id: UUID(), name: "Zinc"))
+        try await store.upsert(makeMedication(name: "Amoxicilina"), schedule: morningAndNight)
+
+        let plans = try await store.fetchPlans()
+
+        #expect(plans.map(\.medication.name) == ["Amoxicilina", "Zinc"])
+        #expect(plans.map(\.schedules.count) == [1, 0])
+    }
+
+    @MainActor
+    @Test("A schedule with a corrupted payload is skipped; its medication is still listed")
+    func fetchPlansSkipsCorruptedSchedule() async throws {
+        let (controller, store) = try makeStore()
+        let medicationModel = MedicationModel()
+        medicationModel.apply(makeMedication())
+        controller.mainContext.insert(medicationModel)
+        let scheduleModel = DoseScheduleModel()
+        scheduleModel.frequencyData = Data("not json".utf8)
+        scheduleModel.medication = medicationModel
+        controller.mainContext.insert(scheduleModel)
+        try controller.mainContext.save()
+
+        let plans = try await store.fetchPlans()
+
+        #expect(plans.map(\.medication.id) == [medicationFixtureID])
+        #expect(plans.first?.schedules.isEmpty == true)
+    }
+
+    // MARK: - plan(id:) — the calendar sync's input
+
+    @Test("An unknown id has no plan")
+    func planForUnknownIDIsNil() async throws {
+        let (_, store) = try makeStore()
+        try await store.upsert(makeMedication(), schedule: morningAndNight)
+
+        #expect(try await store.plan(id: UUID()) == nil)
+    }
+
+    // MARK: - delete(id:)
+
+    @MainActor
+    @Test("Deleting a medication removes it and cascades to its schedules and logs")
+    func deleteCascadesToSchedulesAndLogs() async throws {
+        let (controller, store) = try makeStore()
+        try await store.upsert(makeMedication(), schedule: morningAndNight)
+        let log = makeIntakeLog(takenAt: domainFixtureDate, status: .taken, pillsTaken: 1)
+        try #require(try await store.recordIntake(log, decrementingStockBy: 1))
+
+        try await store.delete(id: medicationFixtureID)
+
+        let context = controller.mainContext
+        #expect(try context.fetchCount(FetchDescriptor<MedicationModel>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<DoseScheduleModel>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<IntakeLogModel>()) == 0)
+    }
+
+    @Test("Deleting an unknown id changes nothing")
+    func deleteUnknownIDIsNoOp() async throws {
+        let (_, store) = try makeStore()
+        try await store.upsert(makeMedication(), schedule: morningAndNight)
+
+        try await store.delete(id: UUID())
+
+        #expect(try await store.fetchAll().map(\.id) == [medicationFixtureID])
     }
 }

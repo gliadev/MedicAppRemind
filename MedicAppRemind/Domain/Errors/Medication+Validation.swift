@@ -3,27 +3,31 @@
 //  MedicAppRemind
 //
 //  F1.S3 — Validates a medication's fields before it can be saved.
+//  F11.S9 — Returns every failure at once (the editor's single source of rules).
 //
 
 import Foundation
 
 extension Medication {
-    /// Returns the medication unchanged if its fields are clinically valid, otherwise throws.
+    /// Every rule the medication's own fields break; empty when it can be saved.
     ///
     /// Checks name (at least one non-whitespace character), stock (non-negative) and pills
-    /// per dose (strictly positive — also the divide-by-zero guard for `DoseMath`). Schedule
-    /// validity is checked separately by `DoseSchedule.validated()`.
-    @discardableResult
-    func validated() throws -> Medication {
-        guard name.contains(where: { !$0.isWhitespace }) else {
-            throw ValidationError.emptyName
+    /// per dose (strictly positive — also the divide-by-zero guard for `DoseMath`). All
+    /// failures are returned together, so the editor can flag each invalid field and move
+    /// focus to the first one. A `NaN` stock or pills-per-dose fails its rule: the checks
+    /// accept only values known to be valid. Schedule validity is checked separately by
+    /// `DoseSchedule.validationErrors`.
+    var validationErrors: Set<ValidationError> {
+        var errors: Set<ValidationError> = []
+        if name.contains(where: { !$0.isWhitespace }) == false {
+            errors.insert(.emptyName)
         }
-        guard currentStock >= 0 else {
-            throw ValidationError.negativeStock
+        if (currentStock >= 0) == false {
+            errors.insert(.negativeStock)
         }
-        guard pillsPerDose > 0 else {
-            throw ValidationError.nonPositivePillsPerDose
+        if (pillsPerDose > 0) == false {
+            errors.insert(.nonPositivePillsPerDose)
         }
-        return self
+        return errors
     }
 }

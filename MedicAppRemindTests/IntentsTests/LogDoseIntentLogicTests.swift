@@ -26,7 +26,7 @@ struct LogDoseIntentLogicTests {
     @Test("Logging a dose records it taken and decrements stock by pillsPerDose")
     func logDoseRecordsAndDecrements() async throws {
         let store = try makeStore()
-        try await store.upsert(makeMedication(pillsPerDose: 2, currentStock: 10))
+        try await store.seed(makeMedication(pillsPerDose: 2, currentStock: 10))
 
         let outcome = try await logDose(medicationID: medicationFixtureID, using: store, at: domainFixtureDate)
 
@@ -39,7 +39,7 @@ struct LogDoseIntentLogicTests {
     @Test("Logging the same occurrence twice decrements only once")
     func logDoseIsIdempotentByOccurrence() async throws {
         let store = try makeStore()
-        try await store.upsert(makeMedication(pillsPerDose: 2, currentStock: 10))
+        try await store.seed(makeMedication(pillsPerDose: 2, currentStock: 10))
 
         _ = try await logDose(medicationID: medicationFixtureID, using: store, at: domainFixtureDate)
         let second = try await logDose(medicationID: medicationFixtureID, using: store, at: domainFixtureDate)
@@ -69,7 +69,7 @@ struct LogDoseIntentLogicTests {
         let controller = try PersistenceController(inMemory: true)
         let container = controller.container
         let store = MedicationStoreActor(modelContainer: container)
-        try await store.upsert(makeMedication(pillsPerDose: 2, currentStock: 10))
+        try await store.seed(makeMedication(pillsPerDose: 2, currentStock: 10))
 
         // Prime the main context the way a live @Query does.
         let primed = try #require(try container.mainContext.fetch(FetchDescriptor<MedicationModel>()).first)

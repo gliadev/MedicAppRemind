@@ -38,9 +38,11 @@ extension Medication {
             return StockStatus(level: .unknown, remainingDays: nil)
         }
         let wholeDays = Int(soonest.rounded(.down))
+        // Low as soon as any schedule crosses the threshold — the same rule as
+        // `isLowStock(for:)`, which owns it, applied to the soonest schedule.
         let level: StockLevel =
             soonest <= 0 ? .critical
-            : soonest <= Double(lowStockThresholdDays) ? .low
+            : schedules.contains(where: { isLowStock(for: $0) }) ? .low
             : .ok
         return StockStatus(level: level, remainingDays: wholeDays)
     }

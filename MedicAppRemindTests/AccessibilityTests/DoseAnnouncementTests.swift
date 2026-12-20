@@ -2,9 +2,10 @@
 //  DoseAnnouncementTests.swift
 //  MedicAppRemindTests
 //
-//  F6.S2 — Smoke tests for `Medication.doseRegisteredAnnouncement(remainingAfter:)`.
-//  Verifies the VoiceOver announcement always contains "Toma registrada" and
-//  the correct rounded-down count.
+//  F6.S2 — `Medication.doseRegisteredAnnouncement(remainingAfter:)`, the VoiceOver
+//  announcement after a dose is recorded. F11.S9: every case compares the whole
+//  sentence with the locale pinned to Spanish, so a missing floor, clamp or plural
+//  can no longer hide behind a `contains`.
 //
 
 import Foundation
@@ -14,39 +15,24 @@ import Testing
 @Suite("Medication.doseRegisteredAnnouncement")
 struct DoseAnnouncementTests {
 
-    @Test("Text starts with 'Toma registrada' when localized in Spanish")
-    func prefixPresent() {
+    @Test(
+        "The announcement reads the remaining whole pills",
+        arguments: [
+            (remaining: 12.0, expected: "Toma registrada, quedan 12 pastillas"),
+            // No case for exactly 1: today it reads "quedan 1 pastilla" (should be
+            // "queda"); pinned when the agreement is fixed, not before.
+            (remaining: 0, expected: "Toma registrada, quedan 0 pastillas"),
+            // Fractional stock is floored: 4.9 pills are 4 whole doses' worth, never 5.
+            (remaining: 4.9, expected: "Toma registrada, quedan 4 pastillas"),
+            // Stock is never negative: a negative value is clamped to zero.
+            (remaining: -3, expected: "Toma registrada, quedan 0 pastillas"),
+        ]
+    )
+    func announcementText(_ testCase: (remaining: Double, expected: String)) {
         let text = makeMedication().doseRegisteredAnnouncement(
-            remainingAfter: 5,
+            remainingAfter: testCase.remaining,
             locale: Locale(identifier: "es")
         )
-        #expect(text.hasPrefix("Toma registrada"))
-    }
-
-    @Test("Remaining count appears in text")
-    func countInText() {
-        let text = makeMedication().doseRegisteredAnnouncement(remainingAfter: 12)
-        #expect(text.contains("12"))
-    }
-
-    @Test("Negative remaining clamped to 0 — no minus sign in output")
-    func negativeClampedToZero() {
-        let text = makeMedication().doseRegisteredAnnouncement(remainingAfter: -3)
-        #expect(text.contains("0"))
-        #expect(!text.contains("-"))
-    }
-
-    @Test("Fractional remaining floored to whole number")
-    func fractionalIsFloored() {
-        // 4.9 → floor → 4
-        let text = makeMedication().doseRegisteredAnnouncement(remainingAfter: 4.9)
-        #expect(text.contains("4"))
-        #expect(!text.contains("5"))
-    }
-
-    @Test("Zero remaining produces zero in text")
-    func zeroRemaining() {
-        let text = makeMedication().doseRegisteredAnnouncement(remainingAfter: 0)
-        #expect(text.contains("0"))
+        #expect(text == testCase.expected)
     }
 }

@@ -5,8 +5,8 @@
 //  F10.S1 — Converts a quick-add draft into values the medication editor can
 //  prefill. Defensive clamps only: an out-of-range value is dropped (the field
 //  stays empty), never silently corrected. Clinical validation is NOT
-//  duplicated here — the editor's save path (`Medication.validated()` /
-//  `DoseSchedule.validated()`) remains the single gate before persistence.
+//  duplicated here — the editor's save path (`Medication.validationErrors` /
+//  `DoseSchedule.validationErrors`) remains the single gate before persistence.
 //
 
 import Foundation

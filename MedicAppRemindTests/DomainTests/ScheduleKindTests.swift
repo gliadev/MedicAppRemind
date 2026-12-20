@@ -93,20 +93,18 @@ struct ScheduleKindTests {
             startDate: .now,
             endDate: nil
         )
-        #expect(throws: ValidationError.emptySchedule) {
-            try schedule.validated()
-        }
+        #expect(schedule.validationErrors == [.emptySchedule])
     }
 
     @Test("An interval pauta needs no times to be valid")
-    func intervalNeedsNoTimes() throws {
+    func intervalNeedsNoTimes() {
         let schedule = DoseSchedule(
             times: [],
             frequency: DoseFrequency(kind: .everyNHours, weekdays: [], intervalHours: 8),
             startDate: .now,
             endDate: nil
         )
-        let validated = try schedule.validated()
-        #expect(validated.dosesPerDay == 3)
+        #expect(schedule.validationErrors.isEmpty)
+        #expect(schedule.dosesPerDay == 3)
     }
 }

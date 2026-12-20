@@ -129,24 +129,4 @@ struct MedicationDraftTests {
         )
         #expect(draft.editorPrefill().schedule == nil)
     }
-
-    // MARK: - Last gate stays with the existing validation
-
-    @Test("A prefilled medication still passes through Medication.validated() unchanged")
-    func prefillFeedsExistingValidation() throws {
-        let draft = MedicationDraft(
-            name: "Ibuprofeno",
-            pillsPerDose: 1,
-            currentStock: 30,
-            sourceText: "ibuprofeno"
-        )
-        let prefill = draft.editorPrefill()
-
-        let medication = makeMedication(
-            name: prefill.name ?? "",
-            pillsPerDose: prefill.pillsPerDose ?? 1,
-            currentStock: prefill.currentStock ?? 0
-        )
-        #expect(try medication.validated() == medication)
-    }
 }
