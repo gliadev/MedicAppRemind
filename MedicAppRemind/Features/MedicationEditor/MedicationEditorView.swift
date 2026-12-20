@@ -46,7 +46,10 @@ struct MedicationEditorView: View {
     // code — manual entry never surfaces these.
     @State private var expiryDate: Date?
     @State private var nationalCode: String?
-    @State private var stockAddedMessage: String?
+    /// The serial of the box that prefilled this editor, recorded on save so rescanning
+    /// that same box later doesn't add its stock again (F11.S10, bug 2).
+    @State private var scannedSerial: String?
+    @State private var scanNotice: ScanNotice?
 
     // MARK: - Validation + save
 
@@ -128,12 +131,15 @@ struct MedicationEditorView: View {
                 DescribeMedicationSheet(onResult: applyDescription)
             }
             .alert(
-                "Stock actualizado",
-                isPresented: Binding(get: { stockAddedMessage != nil }, set: { if !$0 { stockAddedMessage = nil } })
-            ) {
-                Button("Aceptar") { dismiss() }
-            } message: {
-                Text(stockAddedMessage ?? "")
+                Text(scanNotice?.title ?? ""),
+                isPresented: Binding(get: { scanNotice != nil }, set: { if !$0 { scanNotice = nil } }),
+                presenting: scanNotice
+            ) { notice in
+                Button("Aceptar") {
+                    if notice.closesEditor { dismiss() }
+                }
+            } message: { notice in
+                Text(notice.message)
             }
         }
     }
@@ -141,23 +147,39 @@ struct MedicationEditorView: View {
     /// Applies the confirmation sheet's outcome (FX.S5). `.prefill` only fills the open
     /// editor's fields — nothing is written until the user taps "Guardar" — leaving
     /// anything the scan didn't carry untouched so nothing already typed is lost.
-    /// `.stockAdded` means the box already matched a *different*, already-saved
-    /// medication and its stock was updated directly: this editor closes rather than
-    /// risk creating a duplicate record for the same product.
+    /// The other outcomes mean the box matched an already-saved medication: after
+    /// adding its stock (or finding the box already counted) this editor closes rather
+    /// than risk a duplicate record for the same product; if the stock couldn't be
+    /// added it stays open so the user can scan again (F11.S10, D2).
     private func applyScan(_ outcome: ScanOutcome) {
         switch outcome {
-        case .prefill(let name, let dosis, let expiryDate, let units, let nationalCode):
+        case .prefill(let name, let dosis, let expiryDate, let units, let nationalCode, let serial):
             if !name.isEmpty { self.name = name }
             if let dosis, !dosis.isEmpty { self.doseLabel = dosis }
             if let expiryDate { self.expiryDate = expiryDate }
             if let units { self.currentStockText = Double(units).formatted(.number.precision(.fractionLength(0...2))) }
             self.nationalCode = nationalCode
+            // The serial belongs to the box scanned last, even when it has none.
+            self.scannedSerial = serial
         case .stockAdded(let medicationName, let units):
-            if let units {
-                stockAddedMessage = String(localized: "Se han sumado \(units) unidades al stock de \(medicationName).")
+            let message = if let units {
+                String(localized: "Se han sumado \(units) unidades al stock de \(medicationName).")
             } else {
-                stockAddedMessage = String(localized: "Se ha sumado esta caja al stock de \(medicationName).")
+                String(localized: "Se ha sumado esta caja al stock de \(medicationName).")
             }
+            scanNotice = ScanNotice(title: String(localized: "Stock actualizado"), message: message, closesEditor: outcome.closesEditor)
+        case .boxAlreadyCounted(let medicationName):
+            scanNotice = ScanNotice(
+                title: String(localized: "Stock sin cambios"),
+                message: String(localized: "Esta caja ya estaba sumada al stock de \(medicationName)."),
+                closesEditor: outcome.closesEditor
+            )
+        case .stockNotAdded:
+            scanNotice = ScanNotice(
+                title: String(localized: "No se ha sumado el stock"),
+                message: String(localized: "No se ha podido guardar la caja. Vuelve a escanearla."),
+                closesEditor: outcome.closesEditor
+            )
         }
     }
 
@@ -595,7 +617,7 @@ struct MedicationEditorView: View {
         isSaving = true
         defer { isSaving = false }
         do {
-            try await store.upsert(medication, schedule: schedule)
+            try await store.upsert(medication, schedule: schedule, recordingScannedSerial: scannedSerial)
             // Schedule/stock may have changed → reprogram reminders through the shared,
             // serialized service (F11.S5). It reads the plans itself and touches nothing
             // if that read fails.
@@ -605,6 +627,16 @@ struct MedicationEditorView: View {
             // Store-level error; validation path is covered above.
         }
     }
+}
+
+// MARK: - Scan notice
+
+/// What the editor tells the user after the scanner wrote to an existing medication,
+/// and whether accepting it closes the editor (F11.S10, D2).
+private struct ScanNotice {
+    var title: String
+    var message: String
+    var closesEditor: Bool
 }
 
 // MARK: - Preview

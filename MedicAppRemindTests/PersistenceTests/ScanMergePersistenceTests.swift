@@ -59,6 +59,37 @@ struct ScanMergePersistenceTests {
         #expect(try await store.scannedSerials(medicationID: medicationFixtureID) == ["SN-1"])
     }
 
+    // MARK: - A box saved from the editor (F11.S10, bug 2)
+
+    @Test("A box saved from the editor records its serial, so rescanning it adds nothing")
+    func savedBoxIsADuplicateWhenRescanned() async throws {
+        let store = try makeStore()
+        try await store.upsert(
+            makeMedication(currentStock: 20, nationalCode: "662025"),
+            schedule: makeSchedule(),
+            recordingScannedSerial: "SN-1"
+        )
+
+        let preview = try await store.previewScanMerge(nationalCode: "662025", serial: "SN-1")
+        let decision = try await store.applyScanMerge(ScannedBox(nationalCode: "662025", serial: "SN-1", units: 20, expiry: nil))
+
+        #expect(preview.decision == .duplicateBox)
+        #expect(decision == .duplicateBox)
+        let med = try #require(try await store.medication(id: medicationFixtureID))
+        #expect(med.currentStock == 20)
+    }
+
+    @Test("Saving the medication again without a scan keeps the serials already recorded")
+    func laterSaveKeepsRecordedSerials() async throws {
+        let store = try makeStore()
+        let medication = makeMedication(currentStock: 20, nationalCode: "662025")
+        try await store.upsert(medication, schedule: makeSchedule(), recordingScannedSerial: "SN-1")
+
+        try await store.upsert(medication, schedule: makeSchedule(), recordingScannedSerial: nil)
+
+        #expect(try await store.scannedSerials(medicationID: medicationFixtureID) == ["SN-1"])
+    }
+
     @Test("Merging pulls the stored expiry to the nearer scanned date")
     func mergePullsExpiryNearer() async throws {
         let store = try makeStore()

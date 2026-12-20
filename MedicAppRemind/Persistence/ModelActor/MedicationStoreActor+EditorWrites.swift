@@ -18,7 +18,11 @@ extension MedicationStoreActor {
     ///
     /// All or nothing (F11.S5): if encoding the schedule or the save fails, nothing of
     /// the medication stays pending for a later save (`saveOrRollback`).
-    func upsert(_ medication: Medication, schedule: DoseSchedule) throws {
+    ///
+    /// `serial` is the box that prefilled the editor (F11.S10, bug 2): recorded in the
+    /// same write, so rescanning that box later is a duplicate, not more stock. Serials
+    /// already recorded are kept.
+    func upsert(_ medication: Medication, schedule: DoseSchedule, recordingScannedSerial serial: String? = nil) throws {
         // Capture only the id: a predicate's captured values must be Codable.
         let id = medication.id
         var medDescriptor = FetchDescriptor<MedicationModel>(
@@ -35,6 +39,7 @@ extension MedicationStoreActor {
                 modelContext.insert(medModel)
             }
             medModel.apply(medication)
+            if let serial { medModel.appendScannedSerial(serial) }
 
             let scheduleModel: DoseScheduleModel
             if let existing = medModel.schedules?.first {

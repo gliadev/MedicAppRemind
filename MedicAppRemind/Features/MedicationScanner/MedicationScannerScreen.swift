@@ -18,6 +18,7 @@
 
 import SwiftUI
 import AVFoundation
+import OSLog
 
 struct MedicationScannerScreen: View {
     /// Resolves a scanned identifier against CIMA. Injectable for tests/previews.
@@ -33,6 +34,10 @@ struct MedicationScannerScreen: View {
     @State private var hasCamera = true
     @State private var lookupTask: Task<Void, Never>?
     @State private var lastScannedCode: ScannedMedicineCode?
+    /// Set on the first confirm; the screen closes right after (F11.S10, X1).
+    @State private var isCommitting = false
+
+    private static let logger = Logger(subsystem: "dev.gliadev.MedicAppRemind", category: "Scanner")
 
     init(
         lookupService: MedicationLookupService = CIMAService(),
@@ -313,18 +318,21 @@ struct MedicationScannerScreen: View {
     }
 
     /// Pairs a box with the store's read-only dedup preview to build the confirmation
-    /// model. No store (previews/tests without one wired) degrades to `.create`.
+    /// model. A preview that can't be read (or no store wired) is passed as `nil`, and
+    /// the sheet then offers nothing (F11.S10, bug 3): degrading to `.create` could
+    /// save a second medication with the same national code.
     private func resolvedConfirmation(
         suggestion: MedicationLookupSuggestion,
         box: ScannedBox,
         photoURL: URL?
     ) async -> ScanConfirmationModel {
-        let fallback = ScanMergePreview(decision: .create(units: box.units), medicationID: nil, medicationName: nil)
-        let preview: ScanMergePreview
-        if let store, let result = try? await store.previewScanMerge(nationalCode: box.nationalCode, serial: box.serial) {
-            preview = result
-        } else {
-            preview = fallback
+        var preview: ScanMergePreview?
+        if let store {
+            do {
+                preview = try await store.previewScanMerge(nationalCode: box.nationalCode, serial: box.serial)
+            } catch {
+                Self.logger.error("Scan dedup preview failed: \(error.localizedDescription, privacy: .public)")
+            }
         }
         return scanConfirmation(suggestion: suggestion, box: box, preview: preview, photoURL: photoURL)
     }
@@ -332,19 +340,22 @@ struct MedicationScannerScreen: View {
     /// The user tapped "Usar datos" (or the equivalent "Sumar stock") in the sheet.
     /// `.addStock` writes immediately, idempotently, through the store; `.create` only
     /// prefills the open editor — its own "Guardar" is still the only thing that
-    /// persists it. `.duplicateBox` offers no commit; the sheet never calls back for it.
+    /// persists it. `.duplicateBox` and `.cannotVerify` offer no commit; the sheet
+    /// never calls back for them.
+    ///
+    /// F11.S10: what is announced comes from the merge's real result (`scanOutcome`),
+    /// not from what the preview promised; a second tap while the first is in flight
+    /// is ignored, so an EAN-13 box without a serial is never added twice; and adding
+    /// stock reprograms the low-stock and expiry reminders.
     private func commit(_ model: ScanConfirmationModel) {
+        guard !isCommitting else { return }
         switch model.action {
         case .create:
-            onResult(.prefill(
-                name: model.nombre,
-                dosis: model.dosis,
-                expiryDate: model.expiryDate,
-                units: model.units,
-                nationalCode: model.nationalCode
-            ))
+            isCommitting = true
+            onResult(model.prefillOutcome)
             dismiss()
-        case .addStock(_, let medicationName):
+        case .addStock:
+            isCommitting = true
             let box = ScannedBox(
                 nationalCode: model.nationalCode,
                 serial: model.serial,
@@ -352,12 +363,27 @@ struct MedicationScannerScreen: View {
                 expiry: model.expiryDate
             )
             Task {
-                _ = try? await store?.applyScanMerge(box)
-                onResult(.stockAdded(medicationName: medicationName, units: model.units))
+                let outcome = await merge(box, for: model)
+                if case .stockAdded = outcome {
+                    await NotificationService.shared.refreshAllReminders()
+                }
+                onResult(outcome)
                 dismiss()
             }
-        case .duplicateBox:
+        case .duplicateBox, .cannotVerify:
             break
+        }
+    }
+
+    /// Writes the box through the store and turns the real result into what the
+    /// editor is told. No store wired means nothing was written.
+    private func merge(_ box: ScannedBox, for model: ScanConfirmationModel) async -> ScanOutcome {
+        guard let store else { return .stockNotAdded }
+        do {
+            return scanOutcome(model: model, mergeResult: .success(try await store.applyScanMerge(box)))
+        } catch {
+            Self.logger.error("Scan stock merge failed: \(error.localizedDescription, privacy: .public)")
+            return scanOutcome(model: model, mergeResult: .failure(error))
         }
     }
 
