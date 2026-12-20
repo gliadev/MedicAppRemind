@@ -11,10 +11,12 @@
 //
 
 import SwiftUI
+import OSLog
 
 struct MedicationEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.medicationStore) private var store
+    @Environment(\.calendarSync) private var calendarSync
 
     // MARK: - Form state
 
@@ -55,10 +57,14 @@ struct MedicationEditorView: View {
 
     @State private var validationErrors: Set<ValidationError> = []
     @State private var isSaving = false
+    /// Why the calendar couldn't follow a save that did go through (F11.S10, D4).
+    @State private var calendarFailureReason: String?
 
     // MARK: - Accessibility focus
 
     @AccessibilityFocusState private var focusedField: EditorField?
+
+    private static let logger = Logger(subsystem: "dev.gliadev.MedicAppRemind", category: "Editor")
 
     // MARK: - Source data
 
@@ -140,6 +146,15 @@ struct MedicationEditorView: View {
                 }
             } message: { notice in
                 Text(notice.message)
+            }
+            .alert(
+                "Calendario sin actualizar",
+                isPresented: Binding(get: { calendarFailureReason != nil }, set: { if !$0 { calendarFailureReason = nil } }),
+                presenting: calendarFailureReason
+            ) { _ in
+                Button("Aceptar") { dismiss() }
+            } message: { reason in
+                Text("Se ha guardado, pero el calendario no se ha podido actualizar. \(reason)")
             }
         }
     }
@@ -622,9 +637,30 @@ struct MedicationEditorView: View {
             // serialized service (F11.S5). It reads the plans itself and touches nothing
             // if that read fails.
             await NotificationService.shared.refreshAllReminders()
+            // A mirrored medication's events are rebuilt with the new schedule, name and
+            // dose (F11.S10, bug 4); one that isn't mirrored is a no-op that writes
+            // nothing. If the calendar can't follow, the save still stands, but the user
+            // is told: a calendar with old times is a clinical risk (D4).
+            if let reason = await syncCalendar(medicationID: medication.id) {
+                calendarFailureReason = reason
+                return
+            }
             dismiss()
         } catch {
             // Store-level error; validation path is covered above.
+        }
+    }
+
+    /// Rebuilds the medication's calendar events after a save. Returns why it failed,
+    /// or `nil` when it worked, wasn't needed or no calendar service is wired.
+    private func syncCalendar(medicationID: UUID) async -> String? {
+        guard let calendarSync else { return nil }
+        do {
+            try await calendarSync.apply(.scheduleChanged, to: medicationID)
+            return nil
+        } catch {
+            Self.logger.error("Calendar update after save failed: \(error.localizedDescription, privacy: .public)")
+            return (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
     }
 }

@@ -10,7 +10,8 @@
 //
 
 /// Why calendar sync is being reconciled. `.scheduleChanged` is emitted when the
-/// dosing schedule is edited, so already-mirrored events can be rebuilt.
+/// medication editor saves (F11.S10), so already-mirrored events are rebuilt with the
+/// new schedule, name and dose.
 ///
 /// `Sendable` by construction — the conformance is inferred and must not be restated.
 enum CalendarSyncIntent: Equatable {
@@ -30,6 +31,10 @@ struct CalendarSyncPlan: Equatable {
     var identifiersToRemove: [String]
     /// Whether fresh events should be created from the current schedule.
     var createsEvents: Bool
+
+    /// Nothing to remove and nothing to create: applying it must touch neither the
+    /// calendar nor the store (F11.S10).
+    var changesNothing: Bool { identifiersToRemove.isEmpty && !createsEvents }
 }
 
 extension CalendarSyncIntent {
