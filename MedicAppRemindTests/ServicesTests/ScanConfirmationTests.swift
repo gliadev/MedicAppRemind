@@ -57,6 +57,7 @@ struct ScanConfirmationTests {
         #expect(model.expiryDate == expiry)
         #expect(model.units == 20)
         #expect(model.nationalCode == "662025")
+        #expect(model.serial == "SN-1")
         #expect(model.action == .create)
         #expect(model.doseNeedsUserInput == false)
     }
