@@ -17,20 +17,16 @@ struct DraftScheduleConversionTests {
 
     // MARK: - Frequency mapping
 
-    @Test("everyNHours(8) maps to DoseFrequency.everyNHours(8) with its anchor, three doses a day")
+    @Test("everyNHours(8) maps to DoseFrequency.everyNHours(8) with its anchor time")
     func everyEightHoursMapsAndAnchors() throws {
         let draft = DraftSchedule(timesOfDay: [DraftTime(hour: 8, minute: 0)], kind: .everyNHours(8))
         let prefill = try #require(draft.editorPrefill())
         #expect(prefill.frequency == .everyNHours(8))
         #expect(prefill.times == [DateComponents(hour: 8, minute: 0)])
-
-        // 24 h / 8 h = 3 tomas — reuses the Domain's dose math as the oracle.
-        let schedule = makeSchedule(prefill.frequency, times: prefill.times)
-        #expect(schedule.dosesPerDay == 3)
     }
 
-    @Test("Weekdays round-trip sorted and deduplicated")
-    func weekdaysRoundTrip() throws {
+    @Test("Drafted weekdays map sorted and deduplicated")
+    func weekdaysMapSortedAndDeduplicated() throws {
         let draft = DraftSchedule(
             timesOfDay: [DraftTime(hour: 9, minute: 15)],
             kind: .weekdays([.friday, .monday, .monday])

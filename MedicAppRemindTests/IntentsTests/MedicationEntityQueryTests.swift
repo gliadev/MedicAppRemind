@@ -31,9 +31,12 @@ struct MedicationEntityQueryTests {
         try await store.seed(metformina)
         let query = MedicationEntityQuery(store: store)
 
-        let entities = try await query.entities(for: [metformina.id])
+        // An id with no stored medication is skipped, not an error.
+        let entities = try await query.entities(for: [metformina.id, UUID()])
 
-        #expect(entities == [MedicationEntity(metformina)])
+        #expect(entities.map(\.id) == [metformina.id])
+        #expect(entities.map(\.name) == ["Metformina"])
+        #expect(entities.map(\.doseLabel) == ["850 mg"])
     }
 
     @Test("suggestedEntities() lists every stored medication, name-sorted")

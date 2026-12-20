@@ -71,7 +71,8 @@ struct ScheduleKindTests {
     @Test("Frequency survives a state round-trip", arguments: [
         DoseFrequency.daily,
         DoseFrequency.weekdays([.monday, .wednesday, .friday]),
-        DoseFrequency.everyNHours(8)
+        // 12, not 8: 8 is `defaultIntervalHours`, which would hide a lost interval.
+        DoseFrequency.everyNHours(12)
     ])
     func roundTripThroughFormState(_ original: DoseFrequency) {
         let kind = ScheduleKind(original)

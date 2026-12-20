@@ -54,14 +54,19 @@ func makeMedication(
 /// Builds a `DoseSchedule` with overridable defaults.
 ///
 /// Default is once daily at 09:00 — i.e. one dose per day — so callers override
-/// only the axis under test.
+/// only the axis under test. Without explicit `times`, an `.everyNHours` schedule gets
+/// none, as the editor saves it (the interval is anchored by `startDate`, not by times).
 func makeSchedule(
     _ frequency: DoseFrequency = .daily,
-    times: [DateComponents] = [DateComponents(hour: 9)],
+    times: [DateComponents]? = nil,
     startDate: Date = domainFixtureDate,
     endDate: Date? = nil
 ) -> DoseSchedule {
-    DoseSchedule(times: times, frequency: frequency, startDate: startDate, endDate: endDate)
+    let defaultTimes: [DateComponents] = switch frequency {
+    case .everyNHours: []
+    case .daily, .weekdays: [DateComponents(hour: 9)]
+    }
+    return DoseSchedule(times: times ?? defaultTimes, frequency: frequency, startDate: startDate, endDate: endDate)
 }
 
 /// Encodes then decodes a value through JSON, returning the reconstructed value.

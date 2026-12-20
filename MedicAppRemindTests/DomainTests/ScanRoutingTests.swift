@@ -51,23 +51,25 @@ struct ScanRoutingTests {
 
     // MARK: - Symbology → full scanned code (FX.S5 — expiry/serial for the confirmation sheet)
 
-    @Test("DataMatrix carries expiry and serial through, order-agnostic across AIs")
-    func dataMatrixCarriesExpiryAndSerial() {
-        let code = ScanRouter.scannedCode(
-            for: "01084700065849341727083110BZ4137\u{1D}21K4G1S4G5A",
-            symbology: .dataMatrix
-        )
-        #expect(code?.nationalCode == "658493")
-        #expect(code?.expiry == "270831")
-        #expect(code?.serial == "K4G1S4G5A")
+    @Test("DataMatrix carries expiry and serial through, order-agnostic across AIs", arguments: [
+        // 01 GTIN · 17 expiry · 10 lot (GS) · 21 serial — the usual SEVeM order.
+        "01084700065849341727083110BZ4137\u{1D}21K4G1S4G5A",
+        // 01 GTIN · 21 serial (GS) · 17 expiry · 10 lot — same box, AIs reordered.
+        "010847000658493421K4G1S4G5A\u{1D}1727083110BZ4137",
+    ])
+    func dataMatrixCarriesExpiryAndSerial(payload: String) throws {
+        let code = try #require(ScanRouter.scannedCode(for: payload, symbology: .dataMatrix))
+        #expect(code.nationalCode == "658493")
+        #expect(code.expiry == "270831")
+        #expect(code.serial == "K4G1S4G5A")
     }
 
     @Test("EAN-13 carries only the national code — no expiry, no serial")
-    func ean13CarriesOnlyNationalCode() {
-        let code = ScanRouter.scannedCode(for: "8470006819579", symbology: .ean13)
-        #expect(code?.nationalCode == "681957")
-        #expect(code?.expiry == nil)
-        #expect(code?.serial == nil)
+    func ean13CarriesOnlyNationalCode() throws {
+        let code = try #require(ScanRouter.scannedCode(for: "8470006819579", symbology: .ean13))
+        #expect(code.nationalCode == "681957")
+        #expect(code.expiry == nil)
+        #expect(code.serial == nil)
     }
 
     @Test("A foreign EAN-13 yields no scanned code")

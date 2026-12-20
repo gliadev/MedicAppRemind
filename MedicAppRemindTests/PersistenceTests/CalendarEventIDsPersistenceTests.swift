@@ -50,10 +50,15 @@ struct CalendarEventIDsPersistenceTests {
     @Test("Unknown medication reads as empty and ignores writes")
     func unknownMedicationIsNoOp() async throws {
         let store = try makeStore()
+        try await store.seed(makeMedication())
         let stranger = try #require(UUID(uuidString: "0BADF00D-0000-0000-0000-0000000000FF"))
 
         try await store.setCalendarEventIDs(["evt-1"], medicationID: stranger)
 
+        // Observable effects of the ignored write: no record is created for the
+        // stranger, and the existing medication's identifiers are untouched.
         #expect(try await store.calendarEventIDs(medicationID: stranger).isEmpty)
+        #expect(try await store.fetchAll().map(\.id) == [medicationFixtureID])
+        #expect(try await store.calendarEventIDs(medicationID: medicationFixtureID).isEmpty)
     }
 }

@@ -23,9 +23,11 @@ struct LogDoseIntentLogicTests {
         return MedicationStoreActor(modelContainer: controller.container)
     }
 
+    @MainActor
     @Test("Logging a dose records it taken and decrements stock by pillsPerDose")
     func logDoseRecordsAndDecrements() async throws {
-        let store = try makeStore()
+        let controller = try PersistenceController(inMemory: true)
+        let store = MedicationStoreActor(modelContainer: controller.container)
         try await store.seed(makeMedication(pillsPerDose: 2, currentStock: 10))
 
         let outcome = try await logDose(medicationID: medicationFixtureID, using: store, at: domainFixtureDate)
@@ -34,6 +36,14 @@ struct LogDoseIntentLogicTests {
         #expect(outcome.remainingPills == 8)
         // The decrement is persisted, not merely computed for the dialog.
         #expect(try await store.medication(id: medicationFixtureID)?.currentStock == 8)
+        // And exactly one log, taken, for the dose's pills, at the given instant.
+        let logs = try controller.mainContext.fetch(FetchDescriptor<IntakeLogModel>())
+        let log = try #require(logs.first).toDomain()
+        #expect(logs.count == 1)
+        #expect(log.medicationID == medicationFixtureID)
+        #expect(log.status == .taken)
+        #expect(log.pillsTaken == 2)
+        #expect(log.takenAt == domainFixtureDate)
     }
 
     @Test("Logging the same occurrence twice decrements only once")
@@ -59,10 +69,10 @@ struct LogDoseIntentLogicTests {
 
     /// The dual-container guard. The App Intents runtime writes through a
     /// `MedicationStoreActor` over the *shared* container; the UI reads the same
-    /// container's `mainContext` via `@Query`. This proves a dose logged on the
-    /// intent path is visible to that main context — one container, no stale read.
-    /// (A second, separate container would fail this: an in-memory store is private
-    /// to its container, so the main-context re-read would still see 10.)
+    /// container's `mainContext` via `@Query`. This proves the property that design
+    /// relies on: a dose logged through the actor is visible to the main context of
+    /// the same container, with no stale read. It does not prove which container the
+    /// intent runtime uses — that wiring is fixed in production code, not here.
     @MainActor
     @Test("A dose logged through the actor is visible to the main context @Query reads")
     func loggedDoseReflectsInMainContext() async throws {

@@ -54,6 +54,27 @@ struct SchemaCloudKitSafetyTests {
         }
     }
 
+    /// F11.S9 — The project rule is "optional *with an explicit inverse*": a missing inverse
+    /// lets SwiftData guess wrong and CloudKit sync orphan children.
+    @Test("Every relationship has an inverse that points back to it")
+    func allRelationshipsHaveInverse() throws {
+        let entitiesByName = Dictionary(uniqueKeysWithValues: schema.entities.map { ($0.name, $0) })
+        for entity in schema.entities {
+            for relationship in entity.relationships {
+                let inverseName = try #require(
+                    relationship.inverseName,
+                    "\(entity.name).\(relationship.name) has no inverse."
+                )
+                let destination = try #require(entitiesByName[relationship.destination])
+                let inverse = try #require(
+                    destination.relationships.first { $0.name == inverseName },
+                    "\(destination.name) has no relationship named \(inverseName)."
+                )
+                #expect(inverse.inverseName == relationship.name)
+            }
+        }
+    }
+
     @Test("Schema contains exactly the three expected entities")
     func schemaHasExpectedEntities() {
         let names = Set(schema.entities.map(\.name))

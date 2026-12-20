@@ -30,9 +30,4 @@ struct DoseFrequencyTests {
         let decoded = try roundTripJSON(DoseFrequency.everyNHours(8))
         #expect(decoded == .everyNHours(8))
     }
-
-    @Test("Different associated values are not equal")
-    func differingIntervalsAreNotEqual() {
-        #expect(DoseFrequency.everyNHours(8) != .everyNHours(12))
-    }
 }

@@ -50,8 +50,8 @@ struct DescribeFlowTests {
 
     @Test("Punto de entrada: solo con parser presente y disponible")
     func entryPointVisibility() {
-        #expect(!showsDescribeEntry(nil))
+        #expect(showsDescribeEntry(nil) == false)
         #expect(showsDescribeEntry(FakeDraftParser(isAvailable: true, result: nil)))
-        #expect(!showsDescribeEntry(FakeDraftParser(isAvailable: false, result: nil)))
+        #expect(showsDescribeEntry(FakeDraftParser(isAvailable: false, result: nil)) == false)
     }
 }

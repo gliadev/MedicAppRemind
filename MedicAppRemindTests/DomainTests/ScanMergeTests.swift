@@ -52,7 +52,6 @@ struct ScanMergeTests {
 
     @Test("Merging expiry keeps the nearest of the stored and scanned dates")
     func mergedExpiryKeepsNearest() throws {
-        let calendar = try utcCalendar()
         let stored = try isoDate("2028-03-31T00:00:00Z")
         let sooner = try isoDate("2027-10-31T00:00:00Z")
         let later = try isoDate("2029-01-31T00:00:00Z")
@@ -62,7 +61,6 @@ struct ScanMergeTests {
         #expect(med.mergedExpiry(with: sooner) == sooner)
         // A later scanned box leaves the stored (nearer) date untouched.
         #expect(med.mergedExpiry(with: later) == stored)
-        _ = calendar
     }
 
     @Test("Merging expiry adopts the scanned date when none is stored, and keeps stored when none scanned")

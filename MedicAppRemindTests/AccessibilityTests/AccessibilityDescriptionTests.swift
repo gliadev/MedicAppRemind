@@ -21,43 +21,42 @@ struct AccessibilityDescriptionTests {
     // test runner's language.
     private let spanish = Locale(identifier: "es")
 
-    @Test("ok — includes name, doseLabel, days, and 'stock correcto'")
+    // F11.S9 — Each case compares the whole phrase: a `contains("30")` also passed
+    // for 300, and a missing dose label went unnoticed. No case for exactly 1 day:
+    // today it reads "quedan 1 días" (see the backlog); pinned once it is fixed.
+
+    @Test("ok — name, dose, remaining days and 'stock correcto'")
     func okStock() {
         // 30 pills ÷ 1 pill/dose × 1 dose/day = 30 days
         let med = makeMedication(currentStock: 30, lowStockThresholdDays: 7)
-        let description = med.accessibilityDescription(for: daily, locale: spanish)
-        #expect(description.contains(med.name))
-        #expect(description.contains(med.doseLabel))
-        #expect(description.contains("30"))
-        #expect(description.contains("stock correcto"))
+        #expect(
+            med.accessibilityDescription(for: daily, locale: spanish)
+                == "Ibuprofeno, 600 mg, quedan 30 días, stock correcto"
+        )
     }
 
-    @Test("low — includes name, days, and 'stock bajo'")
+    @Test("low — name, dose, remaining days and 'stock bajo'")
     func lowStock() {
         // 5 pills ÷ 1 pill/dose × 1 dose/day = 5 days ≤ threshold 7 → low
         let med = makeMedication(currentStock: 5, lowStockThresholdDays: 7)
-        let description = med.accessibilityDescription(for: daily, locale: spanish)
-        #expect(description.contains(med.name))
-        #expect(description.contains("5"))
-        #expect(description.contains("stock bajo"))
+        #expect(
+            med.accessibilityDescription(for: daily, locale: spanish)
+                == "Ibuprofeno, 600 mg, quedan 5 días, stock bajo"
+        )
     }
 
-    @Test("critical — includes name and 'sin stock'")
+    @Test("critical — name, dose and 'sin stock'")
     func criticalStock() {
         // 0 pills → remainingDays = 0, level = .critical
         let med = makeMedication(currentStock: 0, lowStockThresholdDays: 7)
-        let description = med.accessibilityDescription(for: daily, locale: spanish)
-        #expect(description.contains(med.name))
-        #expect(description.contains("sin stock"))
+        #expect(med.accessibilityDescription(for: daily, locale: spanish) == "Ibuprofeno, 600 mg, sin stock")
     }
 
-    @Test("unknown — empty times schedule produces 'sin pauta'")
+    @Test("unknown — an empty-times schedule reads 'sin pauta'")
     func unknownStock() {
         // No dose times → dosesPerDay = 0 → remainingDays = nil → .unknown
         let noTimes = makeSchedule(.daily, times: [])
         let med = makeMedication()
-        let description = med.accessibilityDescription(for: noTimes, locale: spanish)
-        #expect(description.contains(med.name))
-        #expect(description.contains("sin pauta"))
+        #expect(med.accessibilityDescription(for: noTimes, locale: spanish) == "Ibuprofeno, 600 mg, sin pauta")
     }
 }
