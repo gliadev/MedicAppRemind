@@ -79,6 +79,22 @@ struct GeneratedDraftMappingTests {
         #expect(schedule.timesOfDay == [DraftTime(hour: 9, minute: 30)])
     }
 
+    @Test(
+        "Every generated weekday maps to its domain weekday",
+        arguments: [
+            (generated: GeneratedWeekday.monday, domain: Weekday.monday),
+            (.tuesday, .tuesday),
+            (.wednesday, .wednesday),
+            (.thursday, .thursday),
+            (.friday, .friday),
+            (.saturday, .saturday),
+            (.sunday, .sunday),
+        ]
+    )
+    func everyWeekdayMaps(_ testCase: (generated: GeneratedWeekday, domain: Weekday)) {
+        #expect(testCase.generated.toDomainWeekday() == testCase.domain)
+    }
+
     @Test("Daily kind maps without needing interval or weekdays")
     func dailyMapping() throws {
         let generated = GeneratedSchedule(

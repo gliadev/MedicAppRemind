@@ -154,7 +154,8 @@ struct GeneratedDraftDecodingTests {
 
     @Test("Respuesta sin JSON (negativa en prosa) → lanza")
     func proseOutputThrows() {
-        #expect(throws: (any Error).self) {
+        // No braces at all → the extraction guard fails with the single public error.
+        #expect(throws: DraftParserError.couldNotParse) {
             _ = try GeneratedMedicationDraft.decode(fromModelOutput: "I cannot help with that request.")
         }
     }
