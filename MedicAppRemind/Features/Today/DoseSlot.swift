@@ -13,12 +13,24 @@ import Foundation
 import SwiftData
 
 /// Broad time window a dose falls in — drives TodayView's section headers.
-enum DayPeriod: String, CaseIterable, Equatable, Hashable, Identifiable {
-    case morning = "Mañana"
-    case afternoon = "Mediodía"
-    case evening = "Noche"
+enum DayPeriod: CaseIterable, Equatable, Hashable, Identifiable {
+    case morning
+    case afternoon
+    case evening
 
-    var id: String { rawValue }
+    var id: Self { self }
+
+    /// Section title from the catalog ("Por la mañana" — plain "Mañana" read as
+    /// "tomorrow"). `locale` lets tests pin a language; production omits it.
+    func title(locale: Locale = .current) -> String {
+        var resource: LocalizedStringResource = switch self {
+        case .morning: "Por la mañana"
+        case .afternoon: "Por la tarde"
+        case .evening: "Por la noche"
+        }
+        resource.locale = locale
+        return String(localized: resource)
+    }
 
     /// Maps an hour of the day (0–23) to the matching period.
     static func forHour(_ hour: Int) -> DayPeriod {

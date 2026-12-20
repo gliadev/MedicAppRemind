@@ -6,6 +6,8 @@
 //  (idempotent via occurrence ID). State is communicated by icon + text +
 //  colour, never colour alone (WCAG 1.4.1). The whole row is a single Button
 //  so VoiceOver reads it as one action with a combined label.
+//  F11.S6 — Each row shows its own time, the whole row is the touch target (not
+//  just the circle) and the circle scales with Dynamic Type instead of a fixed frame.
 //  F11.S7 — The row shows pending / overdue / taken (`DoseSlot.status(at:)`) for the
 //  `now` TodayView's timeline hands down. An overdue dose can still be logged.
 //
@@ -26,17 +28,19 @@ struct TodayDoseRow: View {
             if dynamicTypeSize.isAccessibilitySize {
                 // AX layout: stack icon + status on top, name + dose below
                 VStack(alignment: .leading) {
-                    HStack(spacing: 10) {
-                        circleIcon(for: status)
-                        statusBadge(for: status)
-                        Spacer()
-                    }
+                    // Circle and badge on separate lines: side by side at AX5 the badge
+                    // got too little width and broke "Atrasada" into "Atrasa-da".
+                    circleIcon(for: status)
+                    statusBadge(for: status)
                     Text(slot.medicationName)
                         .font(.headline)
                     Text(slot.doseLabel)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    scheduledTime
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
                 .padding(.vertical, 4)
             } else {
                 // Standard layout: icon | name/dose | status badge
@@ -48,10 +52,14 @@ struct TodayDoseRow: View {
                         Text(slot.doseLabel)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                        scheduledTime
                     }
                     Spacer()
                     statusBadge(for: status)
                 }
+                // Without a content shape a plain button only answers on its drawn
+                // pixels, so the gap around the text did nothing (backlog 5).
+                .contentShape(.rect)
                 .padding(.vertical, 4)
             }
         }
@@ -69,14 +77,23 @@ struct TodayDoseRow: View {
 
     // MARK: - Sub-views
 
+    /// The dose's own time ("8:00"); the section header only names the period.
+    private var scheduledTime: some View {
+        Text(slot.scheduledAt, format: .dateTime.hour().minute())
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+    }
+
     /// Circle indicator — decorative, covered by the button's accessibilityLabel.
     /// It stays an empty circle while the dose can still be logged, overdue or not.
     private func circleIcon(for status: DoseSlot.Status) -> some View {
         Image(systemName: status == .taken ? "checkmark.circle.fill" : "circle")
             .symbolRenderingMode(.hierarchical)
             .foregroundStyle(status == .taken ? Color("stockOk") : Color.secondary)
-            .imageScale(.large)
-            .frame(width: 44, height: 44)
+            // A text style, not a fixed frame: the symbol and its box grow together
+            // and the circle no longer spills out of its frame at AX5.
+            .font(.title)
+            .frame(minWidth: 44, minHeight: 44)
             .accessibilityHidden(true)
     }
 

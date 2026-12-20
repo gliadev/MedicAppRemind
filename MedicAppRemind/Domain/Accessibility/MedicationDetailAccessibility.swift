@@ -23,7 +23,10 @@ extension Medication {
     ) -> String {
         let count = Int(max(0, remaining))
         let pills = pillCountText(Double(count), locale: locale)
-        var resource: LocalizedStringResource = "Toma registrada, quedan \(pills)"
+        // Singular is its own key: "queda 1 pastilla", not "quedan 1 pastilla".
+        var resource: LocalizedStringResource = count == 1
+            ? "Toma registrada, queda \(pills)"
+            : "Toma registrada, quedan \(pills)"
         resource.locale = locale
         return String(localized: resource)
     }

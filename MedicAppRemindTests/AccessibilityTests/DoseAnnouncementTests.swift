@@ -19,8 +19,9 @@ struct DoseAnnouncementTests {
         "The announcement reads the remaining whole pills",
         arguments: [
             (remaining: 12.0, expected: "Toma registrada, quedan 12 pastillas"),
-            // No case for exactly 1: today it reads "quedan 1 pastilla" (should be
-            // "queda"); pinned when the agreement is fixed, not before.
+            // F11.S6 — exactly one pill agrees in number.
+            (remaining: 1, expected: "Toma registrada, queda 1 pastilla"),
+            (remaining: 1.9, expected: "Toma registrada, queda 1 pastilla"),
             (remaining: 0, expected: "Toma registrada, quedan 0 pastillas"),
             // Fractional stock is floored: 4.9 pills are 4 whole doses' worth, never 5.
             (remaining: 4.9, expected: "Toma registrada, quedan 4 pastillas"),

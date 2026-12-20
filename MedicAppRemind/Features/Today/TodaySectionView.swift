@@ -2,7 +2,7 @@
 //  TodaySectionView.swift
 //  MedicAppRemind
 //
-//  F6.S1 — One time-period section (Mañana / Mediodía / Noche) in TodayView.
+//  F6.S1 — One time-period section (Por la mañana / tarde / noche) in TodayView.
 //  The section title is marked `.isHeader` for VoiceOver rotor navigation.
 //  F11.S7: passes `now` down so each row can show whether its dose is overdue.
 //
@@ -18,18 +18,12 @@ struct TodaySectionView: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            HStack(spacing: 6) {
-                Text(period.rawValue)
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-                    .accessibilityAddTraits(.isHeader)
-                if let firstTime = slots.first?.scheduledAt {
-                    Text(firstTime, format: .dateTime.hour().minute())
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .padding(.horizontal)
+            // F11.S6: the time lives in each row now; the header is only the period.
+            Text(period.title())
+                .font(.headline)
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal)
 
             VStack(spacing: 0) {
                 ForEach(slots) { slot in
