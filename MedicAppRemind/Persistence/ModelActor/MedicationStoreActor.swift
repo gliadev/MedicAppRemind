@@ -6,6 +6,9 @@
 //  a `ModelContext` or `@Model` cross its boundary: callers pass domain value
 //  types and `UUID`s in, and receive domain value types out.
 //
+//  F11.S5 — Every write goes through `saveOrRollback`: all or nothing, so a failed
+//  write never leaves changes pending for the next save.
+//
 
 import Foundation
 import SwiftData
@@ -26,8 +29,9 @@ actor MedicationStoreActor {
     /// logs). A missing id is a no-op. Wired to the UI in F11.S11.
     func delete(id: UUID) throws {
         guard let model = try existingMedication(id: id) else { return }
-        modelContext.delete(model)
-        try modelContext.save()
+        try saveOrRollback {
+            modelContext.delete(model)
+        }
     }
 
     /// Records a confirmed dose: appends the log and subtracts stock in one save,
@@ -41,13 +45,14 @@ actor MedicationStoreActor {
         guard let medication = try existingMedication(id: log.medicationID) else {
             throw PersistenceError.orphanIntakeLog
         }
-        let model = IntakeLogModel()
-        model.apply(log)
-        model.medication = medication
-        modelContext.insert(model)
-        medication.currentStock = max(0, medication.currentStock - pills)
-        medication.updatedAt = .now
-        try modelContext.save()
+        try saveOrRollback {
+            let model = IntakeLogModel()
+            model.apply(log)
+            model.medication = medication
+            modelContext.insert(model)
+            medication.currentStock = max(0, medication.currentStock - pills)
+            medication.updatedAt = .now
+        }
         return true
     }
 
@@ -88,9 +93,10 @@ actor MedicationStoreActor {
     /// no-op.
     func setCalendarEventIDs(_ identifiers: [String], medicationID: UUID) throws {
         guard let model = try existingMedication(id: medicationID) else { return }
-        model.calendarEventIDs = identifiers
-        model.updatedAt = .now
-        try modelContext.save()
+        try saveOrRollback {
+            model.calendarEventIDs = identifiers
+            model.updatedAt = .now
+        }
     }
 
     /// Applies `changes` and saves them as one write: all or nothing.

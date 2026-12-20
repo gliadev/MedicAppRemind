@@ -23,11 +23,12 @@ extension MedicationStoreActor {
         let decision = scanMergeDecision(serial: box.serial, units: box.units, against: stored)
 
         guard case .addStock(let units) = decision, let model else { return decision }
-        if let units { model.currentStock += Double(units) }
-        if let serial = box.serial { model.appendScannedSerial(serial) }
-        model.expiryDate = model.toDomain().mergedExpiry(with: box.expiry)
-        model.updatedAt = .now
-        try modelContext.save()
+        try saveOrRollback {
+            if let units { model.currentStock += Double(units) }
+            if let serial = box.serial { model.appendScannedSerial(serial) }
+            model.expiryDate = model.toDomain().mergedExpiry(with: box.expiry)
+            model.updatedAt = .now
+        }
         return decision
     }
 
