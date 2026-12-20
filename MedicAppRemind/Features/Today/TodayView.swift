@@ -100,12 +100,17 @@ private struct TodayContentView: View {
                             )
                         }
                     } else {
-                        ForEach(groupedSlots, id: \.0) { period, periodSlots in
-                            TodaySectionView(
-                                period: period,
-                                slots: periodSlots,
-                                onToggle: toggleDose
-                            )
+                        // Redrawn at the start of every minute while on screen, so a dose
+                        // turns "Atrasada" without leaving and coming back (F11.S7).
+                        TimelineView(.everyMinute) { context in
+                            ForEach(groupedSlots, id: \.0) { period, periodSlots in
+                                TodaySectionView(
+                                    period: period,
+                                    slots: periodSlots,
+                                    now: context.date,
+                                    onToggle: toggleDose
+                                )
+                            }
                         }
                     }
                 }
