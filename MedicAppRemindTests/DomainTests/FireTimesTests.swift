@@ -88,4 +88,39 @@ struct FireTimesTests {
         ]
         #expect(interval.fireTimes(on: day, calendar: calendar) == expected)
     }
+
+    // MARK: - Weekly pautas (F11.S10)
+    //
+    // A weekly pauta's triggers come one per (day × time), each tagged with its weekday
+    // for the repeating reminders. On a given day only that day's triggers count:
+    // before, every listed day's triggers landed on it, so Monday, Wednesday and Friday
+    // at 08:00 and 20:00 listed six doses on a Monday. December, CET = UTC+1.
+
+    private func mondayWednesdayFriday() throws -> DoseSchedule {
+        makeSchedule(.weekdays([.monday, .wednesday, .friday]), times: twice, startDate: try isoDate("2026-12-01T00:00:00Z"))
+    }
+
+    @Test("A weekly pauta lists each of the day's doses once")
+    func weeklyListsEachDoseOnce() throws {
+        let expected = [try isoDate("2026-12-21T07:00:00Z"), try isoDate("2026-12-21T19:00:00Z")] // Monday 08:00, 20:00
+        #expect(try mondayWednesdayFriday().fireTimes(on: try isoDate("2026-12-21T12:00:00Z"), calendar: try madridCalendar()) == expected)
+    }
+
+    @Test("A weekly pauta lists nothing on a day it doesn't have")
+    func weeklyListsNothingOnAnUnlistedDay() throws {
+        #expect(try mondayWednesdayFriday().fireTimes(on: try isoDate("2026-12-22T12:00:00Z"), calendar: try madridCalendar()) == [])
+    }
+
+    @Test("A weekly pauta's upcoming doses don't repeat, so dated reminders don't waste the budget")
+    func weeklyUpcomingDosesDontRepeat() throws {
+        // From Monday 00:00 local: Monday's two doses, then Wednesday 08:00.
+        let upcoming = try mondayWednesdayFriday().upcomingDoseInstants(
+            after: try isoDate("2026-12-20T23:00:00Z"), limit: 3, calendar: try madridCalendar()
+        )
+        #expect(upcoming == [
+            try isoDate("2026-12-21T07:00:00Z"),
+            try isoDate("2026-12-21T19:00:00Z"),
+            try isoDate("2026-12-23T07:00:00Z"),
+        ])
+    }
 }

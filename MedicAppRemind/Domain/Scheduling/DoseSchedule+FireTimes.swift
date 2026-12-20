@@ -48,7 +48,11 @@ extension DoseSchedule {
     /// Returns an empty array when the schedule is inactive on `date`.
     func fireTimes(on date: Date, calendar: Calendar = .current) -> [Date] {
         guard isActive(on: date, calendar: calendar) else { return [] }
+        // A weekly pauta's triggers are one per (day × time), tagged with their weekday;
+        // only that day's count (F11.S10: before, every listed day's landed on it).
+        let weekday = calendar.component(.weekday, from: date)
         return doseTriggerComponents(calendar: calendar)
+            .filter { $0.weekday == nil || $0.weekday == weekday }
             .compactMap { calendar.doseInstant(on: date, at: $0) }
             .filter { $0 >= startDate }
     }
