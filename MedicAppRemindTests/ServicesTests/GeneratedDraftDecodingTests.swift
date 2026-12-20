@@ -58,7 +58,7 @@ struct GeneratedDraftDecodingTests {
         #expect(generated.pillsPerDose == nil)
         #expect(generated.currentStock == nil)
         #expect(generated.schedule == nil)
-        #expect(!generated.isEmpty)
+        #expect(generated.isEmpty == false)
     }
 
     @Test("Spike fixture: Sintrom — días en español con acentos → Weekday de dominio")

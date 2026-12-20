@@ -3,21 +3,21 @@
 //  MedicAppRemind
 //
 //  F3.S1 — Deterministic notification identifiers for a medication's dose reminders.
-//  Determinism lets re-scheduling replace requests instead of duplicating them, and
-//  lets cancellation match every reminder by a shared prefix.
+//  Determinism lets re-scheduling replace requests instead of duplicating them; a
+//  prefix per kind keeps dose, low-stock, expiry and snooze requests in separate
+//  namespaces. (F11.S9: per-medication cancellation by prefix was removed —
+//  `refreshAllReminders` clears and rebuilds every request.)
 //
 
 import Foundation
 
 extension Medication {
     /// The identifier prefix shared by every dose reminder of the medication with this id.
-    /// Single source of truth so cancellation (which has only the id) matches scheduling.
     static func doseIdentifierPrefix(for id: UUID) -> String {
         "dose-\(id.uuidString)-"
     }
 
-    /// The identifier shared by all of this medication's dose reminders.
-    /// Cancellation removes every pending request whose identifier has this prefix.
+    /// The identifier prefix shared by all of this medication's dose reminders.
     var doseIdentifierPrefix: String {
         Self.doseIdentifierPrefix(for: id)
     }
@@ -44,8 +44,7 @@ extension Medication {
         Self.lowStockIdentifier(for: id)
     }
 
-    /// The identifier prefix shared by this medication's expiry alerts. Cancellation
-    /// removes every pending expiry request whose identifier has this prefix, in its own
+    /// The identifier prefix shared by this medication's expiry alerts, in its own
     /// namespace so it never collides with dose or low-stock reminders.
     static func expiryIdentifierPrefix(for id: UUID) -> String {
         "expiry-\(id.uuidString)-"

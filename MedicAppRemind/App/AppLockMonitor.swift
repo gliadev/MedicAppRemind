@@ -16,11 +16,18 @@ final class AppLockMonitor {
     private(set) var isEnabled: Bool
 
     private let service: any BiometricLockServicing
+    /// Where the enabled flag persists across launches. Injected (F11.S9) so tests use
+    /// an isolated suite instead of the shared `.standard` domain.
+    private let defaults: UserDefaults
     private static let enabledKey = "dev.gliadev.MedicAppRemind.appLockEnabled"
 
-    init(service: some BiometricLockServicing = BiometricLockService()) {
+    init(
+        service: some BiometricLockServicing = BiometricLockService(),
+        defaults: UserDefaults = .standard
+    ) {
         self.service = service
-        self.isEnabled = UserDefaults.standard.bool(forKey: Self.enabledKey)
+        self.defaults = defaults
+        self.isEnabled = defaults.bool(forKey: Self.enabledKey)
     }
 
     // MARK: - Enable / Disable
@@ -29,7 +36,7 @@ final class AppLockMonitor {
     func enable() async throws {
         try await service.storeSentinel()
         isEnabled = true
-        UserDefaults.standard.set(true, forKey: Self.enabledKey)
+        defaults.set(true, forKey: Self.enabledKey)
     }
 
     /// Removes the Keychain sentinel and unlocks immediately.
@@ -37,7 +44,7 @@ final class AppLockMonitor {
         await service.removeSentinel()
         isEnabled = false
         isLocked = false
-        UserDefaults.standard.set(false, forKey: Self.enabledKey)
+        defaults.set(false, forKey: Self.enabledKey)
     }
 
     // MARK: - Lock / Unlock
