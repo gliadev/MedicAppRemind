@@ -19,6 +19,8 @@ struct MedicationDetailView: View {
     @Query private var medications: [MedicationModel]
 
     @Environment(\.medicationStore) private var store
+    @Environment(\.calendarSync) private var calendarSync
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -28,6 +30,11 @@ struct MedicationDetailView: View {
     /// or there is none today. `nil` after a dose is recorded.
     @State private var doseStatusMessage: String?
     @State private var showingEditor = false
+    @State private var showingDeleteConfirmation = false
+    @State private var isDeleting = false
+    /// Set when the medication was deleted but its calendar events could not be removed;
+    /// the alert says so, and closing it leaves the (now gone) detail.
+    @State private var showingCalendarNotCleaned = false
 
     let medicationID: UUID
 
@@ -58,6 +65,11 @@ struct MedicationDetailView: View {
             Button("OK") { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "")
+        }
+        .alert("Medicamento eliminado", isPresented: $showingCalendarNotCleaned) {
+            Button("OK") { dismiss() }
+        } message: {
+            Text("No se han podido quitar sus eventos del calendario. Puedes borrarlos desde la app Calendario.")
         }
     }
 
@@ -122,6 +134,8 @@ struct MedicationDetailView: View {
             }
 
             MedicationCalendarSection(medication: model)
+
+            deleteSection(for: medication)
         }
         .listStyle(.insetGrouped)
         .navigationTitle(medication.name)
@@ -129,6 +143,18 @@ struct MedicationDetailView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Editar") { showingEditor = true }
             }
+        }
+        .confirmationDialog(
+            "¿Eliminar \(medication.name)?",
+            isPresented: $showingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Eliminar medicamento", role: .destructive) {
+                Task { await delete(medication) }
+            }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Se borrarán también su pauta y su historial de tomas, y dejarán de sonar sus avisos. No se puede deshacer.")
         }
         .sheet(isPresented: $showingEditor) {
             MedicationEditorView(medication: medication, schedule: schedules.first)
@@ -139,6 +165,48 @@ struct MedicationDetailView: View {
             if !dynamicTypeSize.isAccessibilitySize {
                 registerDoseControls(for: medication)
             }
+        }
+    }
+
+    // MARK: - Delete
+
+    /// Last section of the list, away from "Registrar toma" so it is never tapped by
+    /// mistake; the confirmation names the medication. The mockup has no delete action.
+    private func deleteSection(for medication: Medication) -> some View {
+        Section {
+            Button("Eliminar medicamento", systemImage: "trash", role: .destructive) {
+                showingDeleteConfirmation = true
+            }
+            .disabled(isDeleting || store == nil)
+            .accessibilityHint("Pide confirmación antes de eliminar \(medication.name)")
+        }
+    }
+
+    /// Deletes the medication, its calendar events and its reminders, then leaves the
+    /// detail. A calendar failure doesn't block the deletion; it is reported first.
+    private func delete(_ medication: Medication) async {
+        guard let store else { return }
+        isDeleting = true
+        defer { isDeleting = false }
+        do {
+            let outcome = try await deleteMedication(
+                id: medication.id,
+                using: store,
+                removingCalendarEvents: {
+                    guard let calendarSync else { return }
+                    try await calendarSync.apply(.disable, to: medication.id)
+                }
+            )
+            await NotificationService.shared.refreshAllReminders()
+            AccessibilityNotification.Announcement(
+                String(localized: "\(medication.name) eliminado.")
+            ).post()
+            switch outcome {
+            case .deleted: dismiss()
+            case .deletedCalendarNotCleaned: showingCalendarNotCleaned = true
+            }
+        } catch {
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
     }
 

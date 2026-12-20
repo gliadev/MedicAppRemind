@@ -63,6 +63,9 @@ struct MedicationEditorView: View {
     // MARK: - Accessibility focus
 
     @AccessibilityFocusState private var focusedField: EditorField?
+    /// Keyboard focus for the numeric fields, so the toolbar "Listo" button can dismiss the
+    /// decimal pad (which has no return key) — F11.S4.
+    @FocusState private var keyboardFocus: EditorField?
 
     private static let logger = Logger(subsystem: "dev.gliadev.MedicAppRemind", category: "Editor")
 
@@ -116,9 +119,14 @@ struct MedicationEditorView: View {
             }
             .navigationTitle(isNew ? "Nuevo medicamento" : "Editar medicamento")
             .navigationBarTitleDisplayMode(.inline)
+            .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancelar") { dismiss() }
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Listo") { keyboardFocus = nil }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Guardar") { Task { await save() } }
@@ -292,6 +300,7 @@ struct MedicationEditorView: View {
                 LabeledContent("Pastillas por toma") {
                     TextField("1", text: $pillsPerDoseText)
                         .keyboardType(.decimalPad)
+                        .focused($keyboardFocus, equals: .pillsPerDose)
                         .multilineTextAlignment(.trailing)
                         .frame(minWidth: 60)
                         .accessibilityLabel("Pastillas por toma")
@@ -306,6 +315,7 @@ struct MedicationEditorView: View {
                 LabeledContent("Stock actual") {
                     TextField("0", text: $currentStockText)
                         .keyboardType(.decimalPad)
+                        .focused($keyboardFocus, equals: .stock)
                         .multilineTextAlignment(.trailing)
                         .frame(minWidth: 60)
                         .accessibilityLabel("Stock actual en pastillas")
@@ -465,6 +475,9 @@ struct MedicationEditorView: View {
             }
             .foregroundStyle(.secondary)
             .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
             .accessibilityLabel("Quitar hora \(label)")
         }
     }
