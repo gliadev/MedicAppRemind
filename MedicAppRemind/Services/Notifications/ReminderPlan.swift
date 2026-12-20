@@ -7,6 +7,10 @@
 //  truncates to the 64 pending-notification cap iOS enforces. NotificationService
 //  turns the result into UNNotificationRequests (the "effect"); this stays testable.
 //
+//  F11.S5 (D2) — An open pauta that has started keeps repeating reminders; one with an end
+//  date or a later start gets dated one-shot reminders, the instants Hoy lists. A pauta
+//  that has ended neither reminds nor counts for the low-stock alert.
+//
 
 import Foundation
 
@@ -66,7 +70,7 @@ func plannedReminders(
     limit: Int = PlannedReminder.maxPending
 ) -> [PlannedReminder] {
     let candidates = plans.flatMap { plan in
-        doseReminders(for: plan, from: referenceDate, calendar: calendar)
+        doseReminders(for: plan, from: referenceDate, calendar: calendar, limit: limit)
             + lowStockReminders(for: plan, from: referenceDate, calendar: calendar)
             + expiryReminders(for: plan, from: referenceDate, calendar: calendar)
     }
@@ -74,33 +78,69 @@ func plannedReminders(
     return Array(ordered.prefix(limit))
 }
 
-/// Every repeating dose reminder a plan fires across its schedules, each tagged with its
-/// next occurrence after `referenceDate` for prioritization.
-private func doseReminders(for plan: MedicationPlan, from referenceDate: Date, calendar: Calendar) -> [PlannedReminder] {
-    let medication = plan.medication
-    return plan.schedules.flatMap { schedule in
-        schedule.doseTriggerComponents(calendar: calendar).compactMap { component -> PlannedReminder? in
-            guard let next = calendar.nextDate(after: referenceDate, matching: component, matchingPolicy: .nextTime) else {
-                return nil
-            }
-            return PlannedReminder(
-                identifier: medication.doseIdentifier(for: component),
-                medicationID: medication.id,
-                kind: .dose,
-                component: component,
-                repeats: true,
-                nextFireDate: next,
-                occurrence: .timeOfDay(hour: component.hour ?? 0, minute: component.minute ?? 0)
-            )
+/// Every dose reminder a plan fires across its schedules, each tagged with its next
+/// occurrence after `referenceDate` for prioritization: repeating for an open pauta that
+/// has started, dated (at most `limit`) for the rest.
+private func doseReminders(for plan: MedicationPlan, from referenceDate: Date, calendar: Calendar, limit: Int) -> [PlannedReminder] {
+    plan.schedules.flatMap { schedule in
+        schedule.usesRepeatingReminders(at: referenceDate)
+            ? repeatingDoseReminders(for: plan.medication, schedule: schedule, from: referenceDate, calendar: calendar)
+            : datedDoseReminders(for: plan.medication, schedule: schedule, from: referenceDate, calendar: calendar, limit: limit)
+    }
+}
+
+/// One repeating reminder per dose-trigger component, carrying its time of day.
+private func repeatingDoseReminders(
+    for medication: Medication,
+    schedule: DoseSchedule,
+    from referenceDate: Date,
+    calendar: Calendar
+) -> [PlannedReminder] {
+    schedule.doseTriggerComponents(calendar: calendar).compactMap { component -> PlannedReminder? in
+        guard let next = calendar.nextDate(after: referenceDate, matching: component, matchingPolicy: .nextTime) else {
+            return nil
         }
+        return PlannedReminder(
+            identifier: medication.doseIdentifier(for: component),
+            medicationID: medication.id,
+            kind: .dose,
+            component: component,
+            repeats: true,
+            nextFireDate: next,
+            occurrence: .timeOfDay(hour: component.hour ?? 0, minute: component.minute ?? 0)
+        )
+    }
+}
+
+/// One-shot reminders with a full date for the pauta's next doses, the instants Hoy lists,
+/// each carrying its exact instant.
+private func datedDoseReminders(
+    for medication: Medication,
+    schedule: DoseSchedule,
+    from referenceDate: Date,
+    calendar: Calendar,
+    limit: Int
+) -> [PlannedReminder] {
+    schedule.upcomingDoseInstants(after: referenceDate, limit: limit, calendar: calendar).map { instant in
+        PlannedReminder(
+            identifier: medication.doseIdentifier(at: instant),
+            medicationID: medication.id,
+            kind: .dose,
+            component: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: instant),
+            repeats: false,
+            nextFireDate: instant,
+            occurrence: .instant(instant)
+        )
     }
 }
 
 /// The medication's single low-stock alert, at the soonest threshold crossing among its
-/// schedules (the most conservative warning). Empty when no schedule defines a rate.
+/// schedules that haven't ended (the most conservative warning). Empty when none of them
+/// defines a rate.
 private func lowStockReminders(for plan: MedicationPlan, from referenceDate: Date, calendar: Calendar) -> [PlannedReminder] {
     let medication = plan.medication
     let soonest = plan.schedules
+        .filter { !$0.hasEnded(at: referenceDate, calendar: calendar) }
         .compactMap { medication.lowStockAlertDate(from: referenceDate, for: $0, calendar: calendar) }
         .min()
     guard let alertDate = soonest else { return [] }

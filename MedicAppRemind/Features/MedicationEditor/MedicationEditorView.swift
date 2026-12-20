@@ -323,6 +323,9 @@ struct MedicationEditorView: View {
             if validationErrors.contains(.emptySchedule) {
                 validationText(for: .emptySchedule)
                     .accessibilityFocused($focusedField, equals: .schedule)
+            } else if validationErrors.contains(.unsupportedInterval) {
+                validationText(for: .unsupportedInterval)
+                    .accessibilityFocused($focusedField, equals: .schedule)
             }
 
             switch kind {

@@ -31,6 +31,7 @@ extension EditorField {
         if errors.contains(.nonPositivePillsPerDose) { return .pillsPerDose }
         if errors.contains(.negativeStock)           { return .stock }
         if errors.contains(.emptySchedule)           { return .schedule }
+        if errors.contains(.unsupportedInterval)     { return .schedule }
         return nil
     }
 }

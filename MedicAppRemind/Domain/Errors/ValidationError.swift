@@ -21,6 +21,9 @@ enum ValidationError: LocalizedError {
     case nonPositivePillsPerDose
     /// The dose schedule never fires (no times, no active days, or a non-positive interval).
     case emptySchedule
+    /// An every-N-hours interval that doesn't divide 24, so the doses wouldn't be evenly
+    /// spaced across the day (F11.S5, D3).
+    case unsupportedInterval
 
     var errorDescription: String? {
         switch self {
@@ -40,6 +43,10 @@ enum ValidationError: LocalizedError {
             String(localized: "validationError.emptySchedule",
                    defaultValue: "La pauta debe tener al menos una toma programada.",
                    comment: "Validation error shown when the schedule has no doses")
+        case .unsupportedInterval:
+            String(localized: "validationError.unsupportedInterval",
+                   defaultValue: "Elige cada cuántas horas: 4, 6, 8 o 12, para que las tomas queden repartidas por igual a lo largo del día.",
+                   comment: "Validation error shown when an every-N-hours schedule uses an interval that doesn't divide the day evenly")
         }
     }
 }

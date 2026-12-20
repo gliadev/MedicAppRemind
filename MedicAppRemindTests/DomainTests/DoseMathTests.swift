@@ -48,6 +48,22 @@ struct DoseMathTests {
         #expect(makeSchedule(.everyNHours(0)).dosesPerDay == 0)
     }
 
+    /// F11.S5 (bug 8) — Stock days and the refill date are computed from `dosesPerDay`, so
+    /// it must count exactly the reminders the patient gets. 5 h is a legacy interval
+    /// (D3 no longer accepts it) whose 5 daily reminders used to count as 4.8 doses.
+    @Test("Every N hours counts as many doses a day as reminders it fires", arguments: [
+        (hours: 4, doses: 6.0),
+        (hours: 6, doses: 4.0),
+        (hours: 8, doses: 3.0),
+        (hours: 12, doses: 2.0),
+        (hours: 5, doses: 5.0)
+    ])
+    func intervalDosesMatchItsReminders(_ testCase: (hours: Int, doses: Double)) throws {
+        let schedule = makeSchedule(.everyNHours(testCase.hours), startDate: try isoDate("2026-06-09T06:00:00Z"))
+        #expect(schedule.dosesPerDay == testCase.doses)
+        #expect(Double(schedule.doseTriggerComponents(calendar: try utcCalendar()).count) == testCase.doses)
+    }
+
     // MARK: - remainingDays
 
     @Test("Thirty pills, one per dose, once a day, last thirty days")

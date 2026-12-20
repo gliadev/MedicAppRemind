@@ -51,8 +51,11 @@ struct DoseReminderPlanningTests {
         ])
     }
 
-    @Test("An interval that does not divide 24 ceils to cover the whole day")
-    func everyFiveHoursCeilsToFiveTriggers() throws {
+    /// F11.S5 (D3 and bug 8) — 5 h no longer validates, but one saved before keeps
+    /// reminding: dropping its reminders would leave the patient without any. It keeps
+    /// covering the day, and its 5 daily reminders now count as 5 doses, not 4.8.
+    @Test("A legacy 5-hour pauta keeps its 5 reminders, counts 5 doses a day and no longer validates")
+    func legacyFiveHourPautaKeepsCoveringTheDay() throws {
         // 24/5 = 4.8 → 5 triggers; the last gap before the next day's anchor is short.
         let schedule = makeSchedule(.everyNHours(5), startDate: try isoDate("2026-06-09T08:00:00Z"))
         let components = schedule.doseTriggerComponents(calendar: try utcCalendar())
@@ -63,6 +66,8 @@ struct DoseReminderPlanningTests {
             DateComponents(hour: 23, minute: 0),
             DateComponents(hour: 4, minute: 0),
         ])
+        #expect(schedule.dosesPerDay == 5)
+        #expect(schedule.validationErrors == [.unsupportedInterval])
     }
 
     @Test("Every-N-hours ignores times of day and anchors only on the start date")

@@ -63,11 +63,23 @@ struct ValidationErrorTests {
         #expect(makeSchedule(.daily, times: [DateComponents(hour: 9)]).validationErrors.isEmpty)
     }
 
+    /// F11.S5 (D3) — Doses evenly spaced and at the same times every day: only intervals
+    /// that divide 24 are valid.
+    @Test("An interval that doesn't divide 24 reports .unsupportedInterval", arguments: [5, 7, 9, 10, 36])
+    func intervalNotDividingTheDayIsUnsupported(hours: Int) {
+        #expect(makeSchedule(.everyNHours(hours)).validationErrors == [.unsupportedInterval])
+    }
+
+    @Test("An interval that divides 24 reports nothing", arguments: [1, 2, 3, 4, 6, 8, 12, 24])
+    func intervalDividingTheDayIsValid(hours: Int) {
+        #expect(makeSchedule(.everyNHours(hours)).validationErrors.isEmpty)
+    }
+
     // MARK: - Localized descriptions
 
     @Test("Every error case has its own non-empty localized description")
     func everyCaseHasDistinctLocalizedDescription() throws {
-        let cases: [ValidationError] = [.emptyName, .negativeStock, .nonPositivePillsPerDose, .emptySchedule]
+        let cases: [ValidationError] = [.emptyName, .negativeStock, .nonPositivePillsPerDose, .emptySchedule, .unsupportedInterval]
         let descriptions = try cases.map { try #require($0.errorDescription) }
         #expect(descriptions.allSatisfy { $0.isEmpty == false })
         #expect(Set(descriptions).count == cases.count, "Two cases share a message")

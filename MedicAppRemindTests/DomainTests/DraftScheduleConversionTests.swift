@@ -81,10 +81,18 @@ struct DraftScheduleConversionTests {
         #expect(draft.editorPrefill() == nil)
     }
 
-    @Test("An interval outside 1...24 hours → nil")
-    func absurdIntervalIsNil() {
-        #expect(DraftSchedule(timesOfDay: nil, kind: .everyNHours(0)).editorPrefill() == nil)
-        #expect(DraftSchedule(timesOfDay: nil, kind: .everyNHours(48)).editorPrefill() == nil)
+    /// F11.S5 (D3) — Only the intervals the editor offers are prefilled: one that doesn't
+    /// divide 24 (5 h), or that the picker can't show (2, 3, 24 h), leaves the pauta empty
+    /// for the patient to choose.
+    @Test("An interval the editor doesn't offer leaves the pauta empty", arguments: [0, 2, 3, 5, 7, 24, 48])
+    func intervalOutsideThePresetsIsNil(hours: Int) {
+        #expect(DraftSchedule(timesOfDay: nil, kind: .everyNHours(hours)).editorPrefill() == nil)
+    }
+
+    @Test("Every interval the editor offers is prefilled as is", arguments: [4, 6, 8, 12])
+    func presetIntervalIsPrefilled(hours: Int) throws {
+        let prefill = try #require(DraftSchedule(timesOfDay: nil, kind: .everyNHours(hours)).editorPrefill())
+        #expect(prefill.frequency == .everyNHours(hours))
     }
 
     @Test("An interval schedule needs no times; the editor keeps its default anchor")

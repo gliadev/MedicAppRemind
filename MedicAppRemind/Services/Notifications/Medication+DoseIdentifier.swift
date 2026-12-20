@@ -31,6 +31,12 @@ extension Medication {
         "\(doseIdentifierPrefix)\(component.hour ?? 0)-\(component.minute ?? 0)-\(component.weekday ?? 0)"
     }
 
+    /// A stable identifier for a dated, one-shot dose reminder (F11.S5, D2): the prefix
+    /// plus the instant's whole seconds since the reference date, unique per dose.
+    func doseIdentifier(at instant: Date) -> String {
+        "\(doseIdentifierPrefix)at-\(Int(instant.timeIntervalSinceReferenceDate))"
+    }
+
     /// The identifier of the medication's single low-stock alert.
     ///
     /// One per medication (not per dose), so refreshing replaces it instead of stacking
