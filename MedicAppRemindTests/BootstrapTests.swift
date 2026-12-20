@@ -26,4 +26,14 @@ struct BootstrapTests {
         let bundleID = try #require(Bundle.main.bundleIdentifier)
         #expect(bundleID == "dev.gliadev.MedicAppRemind")
     }
+
+    /// F11.S1 — The name under the Home Screen icon and on notifications is the
+    /// brand "MediRemind", not the target name "MedicAppRemind".
+    @Test("Display name is MediRemind")
+    func displayNameIsMediRemind() throws {
+        let displayName = try #require(
+            Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+        )
+        #expect(displayName == "MediRemind")
+    }
 }
