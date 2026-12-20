@@ -32,10 +32,20 @@ enum DoseAction: String, CaseIterable {
         }
     }
 
-    /// The platform action. Empty options keep it a background action, so tapping
-    /// it never brings the app to the foreground — the patient confirms with one tap.
+    /// The platform action. Neither action brings the app to the foreground, so the
+    /// patient confirms without leaving the notification.
     var notificationAction: UNNotificationAction {
-        UNNotificationAction(identifier: rawValue, title: title, options: [])
+        UNNotificationAction(identifier: rawValue, title: title, options: options)
+    }
+
+    /// "Tomada" writes the intake log and decrements stock, so it requires an
+    /// unlocked device — the same policy as the App Intents. "Posponer" only
+    /// reschedules a reminder and stays a one-tap action on the lock screen.
+    private var options: UNNotificationActionOptions {
+        switch self {
+        case .taken: [.authenticationRequired]
+        case .snooze: []
+        }
     }
 }
 

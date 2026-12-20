@@ -53,6 +53,24 @@ struct NotificationActionTests {
             == .snooze(medicationID: medID))
     }
 
+    // MARK: - Lock-screen authentication (F11.S5)
+
+    @Test("Tomada requires an unlocked device but still runs without opening the app")
+    func takenActionRequiresUnlock() {
+        // It writes the intake log and decrements stock: same policy as the App Intents.
+        let options = DoseAction.taken.notificationAction.options
+        #expect(options.contains(.authenticationRequired))
+        #expect(!options.contains(.foreground))
+    }
+
+    @Test("Posponer stays a one-tap action from the lock screen")
+    func snoozeActionNeedsNoUnlock() {
+        // It only reschedules a reminder; no clinical data is written.
+        let options = DoseAction.snooze.notificationAction.options
+        #expect(!options.contains(.authenticationRequired))
+        #expect(!options.contains(.foreground))
+    }
+
     @Test("Tapping the notification body opens the detail")
     func defaultActionOpensDetail() {
         #expect(doseResponse(actionIdentifier: UNNotificationDefaultActionIdentifier, medicationID: medID)
