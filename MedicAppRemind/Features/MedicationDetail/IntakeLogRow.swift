@@ -40,16 +40,7 @@ struct IntakeLogRow: View {
     // MARK: - Date label
 
     private var dateLabel: String {
-        let calendar = Calendar.current
-        let time = log.scheduledAt.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
-        if calendar.isDateInToday(log.scheduledAt) {
-            return "Hoy · \(time)"
-        } else if calendar.isDateInYesterday(log.scheduledAt) {
-            return "Ayer · \(time)"
-        } else {
-            let date = log.scheduledAt.formatted(date: .abbreviated, time: .omitted)
-            return "\(date) · \(time)"
-        }
+        intakeDateText(log.scheduledAt)
     }
 
     // MARK: - Status presentation
@@ -88,10 +79,10 @@ struct IntakeLogRow: View {
 
     private var statusAccessibilityText: String {
         switch log.status {
-        case .taken:   "tomada"
-        case .missed:  "omitida"
-        case .skipped: "pospuesta"
-        case .pending: "pendiente"
+        case .taken:   String(localized: "tomada")
+        case .missed:  String(localized: "omitida")
+        case .skipped: String(localized: "pospuesta")
+        case .pending: String(localized: "pendiente")
         }
     }
 }

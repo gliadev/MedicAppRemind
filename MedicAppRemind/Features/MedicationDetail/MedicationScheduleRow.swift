@@ -46,7 +46,7 @@ struct MedicationScheduleRow: View {
             second: 0,
             of: base
         ) ?? base
-        return date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+        return doseTimeText(date)
     }
 
     private var pillsLabel: String {
