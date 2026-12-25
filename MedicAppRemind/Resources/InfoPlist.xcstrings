@@ -1,0 +1,78 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Bundle display name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "MediRemind"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "MediRemind"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "MedicAppRemind"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "MedicAppRemind"
+          }
+        }
+      }
+    },
+    "NSCalendarsFullAccessUsageDescription" : {
+      "comment" : "Privacy - Calendars Full Access Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "MediRemind añade tus tomas y recargas a tu calendario."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "MediRemind-ek zure hartualdiak eta stocka berritzeak zure egutegira gehitzen ditu."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "MediRemind usa la cámara para leer el código de la caja de tu medicamento y rellenar sus datos automáticamente."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "MediRemind-ek kamera erabiltzen du zure botikaren kaxako kodea irakurtzeko eta botikaren datuak automatikoki betetzeko."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.3"
+}
