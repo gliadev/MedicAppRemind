@@ -162,8 +162,17 @@ struct MedicationDetailView: View {
     /// mistake; the confirmation names the medication. The mockup has no delete action.
     private func deleteSection(for medication: Medication) -> some View {
         Section {
-            Button("Eliminar medicamento", systemImage: "trash", role: .destructive) {
+            Button(role: .destructive) {
                 showingDeleteConfirmation = true
+            } label: {
+                // The destructive role reddens the title only; in a list the icon keeps the
+                // accent (`.tint` does not reach it), so the icon gets its own colour.
+                Label {
+                    Text("Eliminar medicamento")
+                } icon: {
+                    Image(systemName: "trash")
+                        .foregroundStyle(.red)
+                }
             }
             .disabled(isDeleting || store == nil)
             .accessibilityHint("Pide confirmación antes de eliminar \(medication.name)")
