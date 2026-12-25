@@ -54,4 +54,23 @@ struct DescribeFlowTests {
         #expect(showsDescribeEntry(FakeDraftParser(isAvailable: true, result: nil)))
         #expect(showsDescribeEntry(FakeDraftParser(isAvailable: false, result: nil)) == false)
     }
+
+    @Test(
+        "Disponibilidad: exige modelo disponible y que soporte el idioma de la app",
+        arguments: [
+            (true, "es", true),
+            (true, "en", true),
+            (true, "eu", false),
+            (false, "es", false),
+        ]
+    )
+    func availabilityDependsOnAppLanguage(modelAvailable: Bool, language: String, expected: Bool) {
+        let supported: Set<String> = ["es", "en"]
+
+        let result = canDescribe(modelAvailable: modelAvailable, appLanguage: language) { locale in
+            supported.contains(locale.identifier)
+        }
+
+        #expect(result == expected)
+    }
 }

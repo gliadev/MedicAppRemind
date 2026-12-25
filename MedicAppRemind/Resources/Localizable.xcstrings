@@ -10,6 +10,12 @@
             "state" : "translated",
             "value" : "Congratulations!"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zorionak!"
+          }
         }
       }
     },
@@ -22,6 +28,12 @@
             "state" : "translated",
             "value" : "You've completed all of today's doses!"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gaurko hartualdi guztiak egin dituzu!"
+          }
         }
       }
     },
@@ -32,6 +44,12 @@
             "state" : "machine_translated",
             "value" : "All taken for today!"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gaurkoz dena hartuta!"
+          }
         }
       }
     },
@@ -41,6 +59,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Delete %@?"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@ ezabatu nahi duzu?"
           }
         }
       }
@@ -54,6 +78,12 @@
             "state" : "translated",
             "value" : "Which packaging is it?"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zein ontzi da?"
+          }
         }
       }
     },
@@ -66,6 +96,12 @@
             "state" : "translated",
             "value" : "%@"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@"
+          }
         }
       }
     },
@@ -75,6 +111,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%@ deleted."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@ ezabatu da."
           }
         }
       }
@@ -87,6 +129,12 @@
             "state" : "translated",
             "value" : "%@ pill"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "pilula %@"
+          }
         }
       }
     },
@@ -97,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ pills"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@ pilula"
           }
         }
       }
@@ -114,6 +168,12 @@
             "state" : "new",
             "value" : "%1$@, %2$@, queda 1 día, stock bajo"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@, %2$@, egun 1 geratzen da, stock gutxi"
+          }
         }
       }
     },
@@ -129,6 +189,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@, %2$@, queda 1 día, stock correcto"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@, %2$@, egun 1 geratzen da, stock nahikoa"
           }
         }
       }
@@ -148,6 +214,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@, quedan %3$lld días, stock bajo"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@, %2$@, %3$lld egun geratzen dira, stock gutxi"
+          }
         }
       }
     },
@@ -165,6 +237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, quedan %3$lld días, stock correcto"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@, %2$@, %3$lld egun geratzen dira, stock nahikoa"
           }
         }
       }
@@ -184,6 +262,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@, sin pauta"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@, %2$@, pautarik gabe"
+          }
         }
       }
     },
@@ -199,6 +283,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@, sin stock"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@, %2$@, stockik gabe"
           }
         }
       }
@@ -218,6 +308,12 @@
             "state" : "new",
             "value" : "%1$@, se agota el %2$@"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@, agortze-data: %2$@"
+          }
         }
       }
     },
@@ -230,6 +326,12 @@
             "state" : "translated",
             "value" : "%@, low stock"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@, stock gutxi"
+          }
         }
       }
     },
@@ -241,6 +343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, stock OK"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@, stock nahikoa"
           }
         }
       }
@@ -260,6 +368,12 @@
             "state" : "new",
             "value" : "%1$lld de %2$lld"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$lld/%2$lld"
+          }
         }
       }
     },
@@ -276,6 +390,12 @@
             "state" : "new",
             "value" : "%1$lld de %2$lld tomas completadas. %3$@"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%2$lld hartualditik %1$lld eginda. %3$@"
+          }
         }
       }
     },
@@ -287,6 +407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld days"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld egun"
           }
         }
       }
@@ -300,6 +426,12 @@
             "state" : "translated",
             "value" : "%lld days of stock"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld egunerako stocka"
+          }
         }
       }
     },
@@ -312,6 +444,12 @@
             "state" : "translated",
             "value" : "%lld days of treatment"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld tratamendu-egun"
+          }
         }
       }
     },
@@ -322,6 +460,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld pills"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld pilula"
           }
         }
       }
@@ -334,6 +478,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld units"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld unitate"
           }
         }
       }
@@ -353,6 +503,12 @@
             "state" : "translated",
             "value" : "%1$lld, %2$@"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$lld, %2$@"
+          }
         }
       }
     },
@@ -363,6 +519,12 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "0"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
             "value" : "0"
           }
         }
@@ -377,6 +539,12 @@
             "state" : "translated",
             "value" : "1"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "1"
+          }
         }
       }
     },
@@ -388,6 +556,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 day"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "egun 1"
           }
         }
       }
@@ -401,6 +575,12 @@
             "state" : "translated",
             "value" : "1 day of treatment"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Tratamendu-egun 1"
+          }
         }
       }
     },
@@ -411,6 +591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 pill"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "pilula 1"
           }
         }
       }
@@ -424,6 +610,12 @@
             "state" : "translated",
             "value" : "Open Settings"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ireki Ezarpenak"
+          }
         }
       }
     },
@@ -435,6 +627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ados"
           }
         }
       }
@@ -448,6 +646,12 @@
             "state" : "translated",
             "value" : "Turn on Face ID or Touch ID to protect your medication"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aktibatu Face ID edo Touch ID zure botikak babesteko"
+          }
         }
       }
     },
@@ -459,6 +663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turns notifications for this medication on or off"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika honen jakinarazpenak aktibatzen edo desaktibatzen ditu"
           }
         }
       }
@@ -472,6 +682,12 @@
             "state" : "translated",
             "value" : "Turn on to record when this medication expires"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aktibatu botika hau noiz iraungitzen den adierazteko"
+          }
         }
       }
     },
@@ -483,6 +699,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn on lock"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Blokeoa aktibatu"
           }
         }
       }
@@ -496,6 +718,12 @@
             "state" : "translated",
             "value" : "Adds this box to the stock of the medication already saved"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kaxa hau gordeta dagoen botikaren stockari gehitzen dio"
+          }
         }
       }
     },
@@ -508,6 +736,12 @@
             "state" : "translated",
             "value" : "Add medications with a schedule to see your doses here."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gehitu pauta duten botikak zure hartualdiak hemen ikusteko."
+          }
         }
       }
     },
@@ -517,6 +751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add your first medication to get started."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hasteko, gehitu zure lehen botika."
           }
         }
       }
@@ -530,6 +770,12 @@
             "state" : "machine_translated",
             "value" : "Adds a dose time to the schedule"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pautari hartualdi-ordu bat gehitzen dio"
+          }
         }
       }
     },
@@ -539,6 +785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add a dose time and schedule the reminder."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdi-ordu bat gehitzen du eta gogorarazlea programatzen du."
           }
         }
       }
@@ -552,6 +804,12 @@
             "state" : "translated",
             "value" : "Add"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gehitu"
+          }
         }
       }
     },
@@ -563,6 +821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add to calendar"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Egutegira gehitu"
           }
         }
       }
@@ -576,6 +840,12 @@
             "state" : "translated",
             "value" : "Add time"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ordua gehitu"
+          }
         }
       }
     },
@@ -587,6 +857,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add medication"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika gehitu"
           }
         }
       }
@@ -600,6 +876,12 @@
             "state" : "translated",
             "value" : "Turn off flashlight"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Linterna itzali"
+          }
         }
       }
     },
@@ -609,6 +891,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Overdue"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Atzeratuta"
           }
         }
       }
@@ -622,6 +910,12 @@
             "state" : "translated",
             "value" : "Notify at each dose time"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Abisatu hartualdi bakoitzaren orduan"
+          }
         }
       }
     },
@@ -634,6 +928,12 @@
             "state" : "machine_translated",
             "value" : "Alerts"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Abisuak"
+          }
         }
       }
     },
@@ -643,6 +943,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Yesterday · %@"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Atzo · %@"
           }
         }
       }
@@ -656,6 +962,12 @@
             "state" : "translated",
             "value" : "Lock"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Blokeoa"
+          }
         }
       }
     },
@@ -665,6 +977,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Biometric lock"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Blokeo biometrikoa"
           }
         }
       }
@@ -676,6 +994,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Every %lld hours"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld orduro"
           }
         }
       }
@@ -689,6 +1013,12 @@
             "state" : "machine_translated",
             "value" : "Hours between doses"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zenbat orduro"
+          }
         }
       }
     },
@@ -700,6 +1030,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Every day"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Egunero"
           }
         }
       }
@@ -713,6 +1049,12 @@
             "state" : "machine_translated",
             "value" : "Every N hours"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "X orduro"
+          }
         }
       }
     },
@@ -724,6 +1066,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expires on"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Iraungitze-data"
           }
         }
       }
@@ -737,6 +1085,12 @@
             "state" : "translated",
             "value" : "Expiry"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Iraungitzea"
+          }
         }
       }
     },
@@ -749,6 +1103,12 @@
             "state" : "translated",
             "value" : "Calendar"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Egutegia"
+          }
         }
       }
     },
@@ -758,6 +1118,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Calendar not updated"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Egutegia eguneratu gabe"
           }
         }
       }
@@ -771,6 +1137,12 @@
             "state" : "machine_translated",
             "value" : "Fields filled in from your description. Review them before saving."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Eremuak zure deskribapenetik abiatuta bete dira. Berrikusi gorde aurretik."
+          }
         }
       }
     },
@@ -782,6 +1154,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cancel"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Utzi"
           }
         }
       }
@@ -795,6 +1173,12 @@
             "state" : "translated",
             "value" : "Amount per dose"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdi bakoitzeko kopurua"
+          }
         }
       }
     },
@@ -804,6 +1188,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Closes the scanner so you can type the details yourself"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Eskanerra ixten du, datuak zuk zeuk idazteko"
           }
         }
       }
@@ -817,6 +1207,12 @@
             "state" : "machine_translated",
             "value" : "Closes this sheet; your text is kept in the medication’s notes"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Leiho hau ixten du; zure testua botikaren oharretan gordetzen da"
+          }
         }
       }
     },
@@ -828,6 +1224,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dismisses the celebration"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zorion-mezua ixten du"
           }
         }
       }
@@ -841,6 +1243,12 @@
             "state" : "translated",
             "value" : "CIMA returned an unexpected response. Try again or enter the details manually."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "CIMAk espero ez zen erantzun bat itzuli du. Saiatu berriro edo sartu datuak eskuz."
+          }
         }
       }
     },
@@ -852,6 +1260,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Code detected, looking up the medication…"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kodea detektatu da, botika bilatzen…"
           }
         }
       }
@@ -866,6 +1280,12 @@
             "state" : "machine_translated",
             "value" : "In your own words: what you take, when, and how many you have left. You review the details before saving."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zure hitzekin: zer hartzen duzun, noiz eta zenbat geratzen zaizkizun. Gorde aurretik, zuk berrikusiko dituzu datuak."
+          }
         }
       }
     },
@@ -878,6 +1298,12 @@
             "state" : "translated",
             "value" : "Confirm medication"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika berretsi"
+          }
         }
       }
     },
@@ -887,6 +1313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check what's left of ${medication}"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kontsultatu zenbat geratzen den: ${medication}"
           }
         }
       }
@@ -900,6 +1332,12 @@
             "state" : "translated",
             "value" : "Check remaining"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kontsultatu geratzen dena"
+          }
         }
       }
     },
@@ -911,6 +1349,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Jarraitu"
           }
         }
       }
@@ -924,6 +1368,12 @@
             "state" : "machine_translated",
             "value" : "Turns your description into the medication fields"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zure deskribapena botikaren eremu bihurtzen du"
+          }
         }
       }
     },
@@ -935,6 +1385,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Creates or removes your dose events in the system calendar."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zure hartualdien gertaerak sortu edo ezabatzen ditu sistemaren egutegian."
           }
         }
       }
@@ -948,6 +1404,12 @@
             "state" : "translated",
             "value" : "Turn off the app's biometric lock"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aplikazioaren blokeo biometrikoa desaktibatzen du"
+          }
         }
       }
     },
@@ -959,6 +1421,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn off lock"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Blokeoa desaktibatu"
           }
         }
       }
@@ -972,6 +1440,12 @@
             "state" : "translated",
             "value" : "Unlock the app to access your medication."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Desblokeatu aplikazioa zure botikak ikusteko."
+          }
         }
       }
     },
@@ -983,6 +1457,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unlock MediRemind to access your medication"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Desblokeatu MediRemind zure botikak ikusteko"
           }
         }
       }
@@ -996,6 +1476,12 @@
             "state" : "translated",
             "value" : "Unlock"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Desblokeatu"
+          }
         }
       }
     },
@@ -1007,6 +1493,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Describe your medication"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Deskribatu zure botikak"
           }
         }
       }
@@ -1020,6 +1512,12 @@
             "state" : "machine_translated",
             "value" : "Describe"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Deskribatu"
+          }
         }
       }
     },
@@ -1031,6 +1529,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Describe Medication"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika deskribatu"
           }
         }
       }
@@ -1044,6 +1548,12 @@
             "state" : "translated",
             "value" : "Dose description, for example 850 mg or 20 mcg"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dosiaren deskribapena, adibidez 850 mg edo 20 mcg"
+          }
         }
       }
     },
@@ -1055,6 +1565,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Medication description"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botikaren deskribapena"
           }
         }
       }
@@ -1069,6 +1585,12 @@
             "state" : "machine_translated",
             "value" : "Detected: %@"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Detektatua: %@"
+          }
         }
       }
     },
@@ -1080,6 +1602,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Specific days"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Egun jakinak"
           }
         }
       }
@@ -1093,6 +1621,12 @@
             "state" : "machine_translated",
             "value" : "Days of the week"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Asteko egunak"
+          }
         }
       }
     },
@@ -1105,6 +1639,12 @@
             "state" : "translated",
             "value" : "Days remaining"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Geratzen diren egunak"
+          }
         }
       }
     },
@@ -1115,6 +1655,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Days: %@"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Egunak: %@"
           }
         }
       }
@@ -1128,6 +1674,12 @@
             "state" : "translated",
             "value" : "Tells you how many pills and days of treatment you have left."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zenbat pilula eta tratamenduko zenbat egun geratzen zaizkizun esaten du."
+          }
         }
       }
     },
@@ -1140,6 +1692,12 @@
             "state" : "translated",
             "value" : "Dose"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dosia"
+          }
         }
       }
     },
@@ -1151,6 +1709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Editatu"
           }
         }
       }
@@ -1165,6 +1729,12 @@
             "state" : "translated",
             "value" : "Edit medication"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika editatu"
+          }
         }
       }
     },
@@ -1176,6 +1746,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "e.g. 850 mg"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Adib.: 850 mg"
           }
         }
       }
@@ -1189,6 +1765,12 @@
             "state" : "machine_translated",
             "value" : "E.g. Ibuprofen 600, one every 8 hours, 30 left"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Adib.: Ibuprofeno 600, bat 8 orduro, 30 geratzen zaizkit"
+          }
         }
       }
     },
@@ -1200,6 +1782,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The lock isn't set up. Turn it on again in settings."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Blokeoa ez dago konfiguratuta. Aktibatu berriro ezarpenetan."
           }
         }
       }
@@ -1213,6 +1801,12 @@
             "state" : "translated",
             "value" : "Choose your box's packaging"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aukeratu zure kaxaren ontzia"
+          }
         }
       }
     },
@@ -1225,6 +1819,12 @@
             "state" : "translated",
             "value" : "Choose this packaging"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ontzi hau aukeratzen du"
+          }
         }
       }
     },
@@ -1234,6 +1834,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Delete Medication"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ezabatu botika"
           }
         }
       }
@@ -1247,6 +1853,12 @@
             "state" : "translated",
             "value" : "Turn on flashlight"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Piztu linterna"
+          }
         }
       }
     },
@@ -1258,6 +1870,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Point at the code on the box"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Bideratu kamera kaxaren kodera"
           }
         }
       }
@@ -1271,6 +1889,12 @@
             "state" : "translated",
             "value" : "Error"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Errorea"
+          }
         }
       }
     },
@@ -1282,6 +1906,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Error: %@"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Errorea: %@"
           }
         }
       }
@@ -1295,6 +1925,12 @@
             "state" : "machine_translated",
             "value" : "Scan box"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Eskaneatu kaxa"
+          }
         }
       }
     },
@@ -1306,6 +1942,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scan medication"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Eskaneatu botika"
           }
         }
       }
@@ -1319,6 +1961,12 @@
             "state" : "translated",
             "value" : "Scan another"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Eskaneatu beste bat"
+          }
         }
       }
     },
@@ -1330,6 +1978,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Scanner unavailable"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Eskanerra ez dago erabilgarri"
           }
         }
       }
@@ -1343,6 +1997,12 @@
             "state" : "machine_translated",
             "value" : "Type or dictate the medication and schedule to fill in the fields"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Idatzi edo diktatu botika eta pauta, eremuak betetzeko"
+          }
         }
       }
     },
@@ -1354,6 +2014,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Type or dictate the medication, the schedule, and the pills you have left"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Idatzi edo diktatu botika, pauta eta geratzen zaizkizun pilulak"
           }
         }
       }
@@ -1367,6 +2033,12 @@
             "state" : "machine_translated",
             "value" : "Type, or dictate with the keyboard microphone, in your own words: its name, how many you take, when, and how many you have left. You review before saving."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Idatzi, edo diktatu teklatuko mikrofonoarekin, zure hitzetan: nola deitzen den, zenbat hartzen dituzun, noiz eta zenbat geratzen zaizkizun. Gorde aurretik, zuk berrikusiko duzu."
+          }
         }
       }
     },
@@ -1377,6 +2049,12 @@
             "state" : "machine_translated",
             "value" : "This box had already been added to the stock of %@."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kaxa hau dagoeneko gehituta zegoen %@ botikaren stockera."
+          }
         }
       }
     },
@@ -1386,6 +2064,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You already scanned this box"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kaxa hau dagoeneko eskaneatu duzu"
           }
         }
       }
@@ -1399,6 +2083,12 @@
             "state" : "translated",
             "value" : "This medication has several active ingredients; type the dose in the editor"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika honek printzipio aktibo bat baino gehiago ditu; idatzi dosia editorean"
+          }
         }
       }
     },
@@ -1410,6 +2100,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dose label"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dosiaren etiketa"
           }
         }
       }
@@ -1423,6 +2119,12 @@
             "state" : "translated",
             "value" : "Face ID or Touch ID isn't available on this device."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Face ID edo Touch ID ez dago erabilgarri gailu honetan."
+          }
         }
       }
     },
@@ -1432,6 +2134,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expiry date"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Iraungitze-data"
           }
         }
       }
@@ -1445,6 +2153,12 @@
             "state" : "translated",
             "value" : "Saves this medication's details"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika honen datuak gordetzen ditu"
+          }
         }
       }
     },
@@ -1457,6 +2171,12 @@
             "state" : "translated",
             "value" : "Save"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gorde"
+          }
         }
       }
     },
@@ -1466,6 +2186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You've taken all of today's medication."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gaurko botika guztiak hartu dituzu."
           }
         }
       }
@@ -1479,6 +2205,12 @@
             "state" : "translated",
             "value" : "Intake history"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdien historia"
+          }
         }
       }
     },
@@ -1490,6 +2222,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Time"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ordua"
           }
         }
       }
@@ -1503,6 +2241,12 @@
             "state" : "machine_translated",
             "value" : "Time of the first dose"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Lehen hartualdiaren ordua"
+          }
         }
       }
     },
@@ -1514,6 +2258,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dose time"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdiaren ordua"
           }
         }
       }
@@ -1527,6 +2277,12 @@
             "state" : "translated",
             "value" : "Time for your medication"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika hartzeko ordua"
+          }
         }
       }
     },
@@ -1538,6 +2294,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dose schedule"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdien ordutegia"
           }
         }
       }
@@ -1551,6 +2313,12 @@
             "state" : "translated",
             "value" : "Today"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gaur"
+          }
         }
       }
     },
@@ -1560,6 +2328,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Today · %@"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gaur · %@"
           }
         }
       }
@@ -1571,6 +2345,12 @@
             "state" : "machine_translated",
             "value" : "No doses are scheduled today."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gaur ez dago hartualdirik aurreikusita."
+          }
         }
       }
     },
@@ -1580,6 +2360,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "You have no doses of %@ scheduled today. Nothing was logged."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gaur ez duzu %@ botikaren hartualdirik aurreikusita. Ez dut ezer erregistratu."
           }
         }
       }
@@ -1593,6 +2379,12 @@
             "state" : "translated",
             "value" : "Enter it yourself"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Adierazi zeuk"
+          }
         }
       }
     },
@@ -1604,6 +2396,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter them yourself"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Adierazi zeuk"
           }
         }
       }
@@ -1617,6 +2415,12 @@
             "state" : "machine_translated",
             "value" : "Interpreting your description…"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zure deskribapena interpretatzen…"
+          }
         }
       }
     },
@@ -1626,6 +2430,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Interpret"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Interpretatu"
           }
         }
       }
@@ -1638,6 +2448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter manually"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Sartu eskuz"
           }
         }
       }
@@ -1655,6 +2471,12 @@
             "state" : "new",
             "value" : "La toma de %1$@ de %2$@ ya estaba registrada. No he descontado nada."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@ botikaren hartualdia (%2$@) dagoeneko erregistratuta zegoen. Ez dut ezer kendu stocketik."
+          }
         }
       }
     },
@@ -1664,6 +2486,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "The dose at %@ was already logged."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdia (%@) dagoeneko erregistratuta zegoen."
           }
         }
       }
@@ -1675,6 +2503,12 @@
             "state" : "machine_translated",
             "value" : "Done"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Eginda"
+          }
         }
       }
     },
@@ -1684,6 +2518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Events will be added to the system calendar, which may be synced or shared with other people. Titles will include the medication name."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gertaerak sistemaren egutegira gehituko dira, eta baliteke egutegi hori sinkronizatuta edo beste pertsona batzuekin partekatuta egotea. Izenburuetan botikaren izena agertuko da."
           }
         }
       }
@@ -1697,6 +2537,12 @@
             "state" : "translated",
             "value" : "Medication about to expire"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika iraungitzear"
+          }
         }
       }
     },
@@ -1709,6 +2555,12 @@
             "state" : "translated",
             "value" : "Medication"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika"
+          }
         }
       }
     },
@@ -1718,6 +2570,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Medication Deleted"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika ezabatu da"
           }
         }
       }
@@ -1731,6 +2589,12 @@
             "state" : "translated",
             "value" : "Medication found"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika aurkitu da"
+          }
         }
       }
     },
@@ -1740,6 +2604,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Medication not found"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ez da botika aurkitu"
           }
         }
       }
@@ -1753,6 +2623,12 @@
             "state" : "translated",
             "value" : "Medications"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botikak"
+          }
         }
       }
     },
@@ -1765,6 +2641,12 @@
             "state" : "translated",
             "value" : "MediRemind locked"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "MediRemind blokeatuta"
+          }
         }
       }
     },
@@ -1774,6 +2656,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "You need a device with a camera. The scanner doesn't work in the simulator."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kamera duen gailu bat behar duzu. Eskanerra ez dabil simulagailuan."
           }
         }
       }
@@ -1787,6 +2675,12 @@
             "state" : "translated",
             "value" : "I couldn't find that medication. Try again from the app."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ez dut botika hori aurkitu. Saiatu berriro aplikaziotik."
+          }
         }
       }
     },
@@ -1798,6 +2692,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No calendar access. Enable it in Settings to add your doses."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ez dago egutegirako sarbiderik. Aktibatu Ezarpenetan zure hartualdiak gehitzeko."
           }
         }
       }
@@ -1811,6 +2711,12 @@
             "state" : "translated",
             "value" : "No connection to CIMA. Check your network and try again."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ez dago konexiorik CIMArekin. Egiaztatu sarea eta saiatu berriro."
+          }
         }
       }
     },
@@ -1822,6 +2728,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not indicated"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Adierazi gabe"
           }
         }
       }
@@ -1835,6 +2747,12 @@
             "state" : "translated",
             "value" : "The medication wasn't found. You can enter it manually."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ez da botika aurkitu. Eskuz sar dezakezu."
+          }
         }
       }
     },
@@ -1844,6 +2762,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No medication was found with that code. You can enter the details manually."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ez da kode hori duen botikarik aurkitu. Datuak eskuz sar ditzakezu."
           }
         }
       }
@@ -1855,6 +2779,12 @@
             "state" : "machine_translated",
             "value" : "Couldn’t check whether you already have this medication"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ezin izan da egiaztatu botika hau dagoeneko baduzun"
+          }
         }
       }
     },
@@ -1864,6 +2794,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Couldn’t save the box. Scan it again."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ezin izan da kaxa gorde. Eskaneatu berriro."
           }
         }
       }
@@ -1877,6 +2813,12 @@
             "state" : "machine_translated",
             "value" : "The description couldn’t be interpreted. You can fill in the details by hand; your text is kept in the notes."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ezin izan da deskribapena interpretatu. Datuak eskuz bete ditzakezu; zure testua oharretan gordeta geratzen da."
+          }
         }
       }
     },
@@ -1887,6 +2829,12 @@
             "state" : "machine_translated",
             "value" : "Stock not added"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Stocka ez da gehitu"
+          }
         }
       }
     },
@@ -1896,6 +2844,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Its calendar events couldn’t be removed. You can delete them in the Calendar app."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ezin izan dira egutegiko gertaerak kendu. Egutegia aplikaziotik ezaba ditzakezu."
           }
         }
       }
@@ -1909,6 +2863,12 @@
             "state" : "translated",
             "value" : "Couldn't open the store"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ezin izan da datu-biltegia ireki"
+          }
         }
       }
     },
@@ -1920,6 +2880,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't set up the lock. Make sure your device has a passcode."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ezin izan da blokeoa konfiguratu. Ziurtatu gailuak pasakodea duela."
           }
         }
       }
@@ -1933,6 +2899,12 @@
             "state" : "translated",
             "value" : "Couldn't save the event to the calendar. Please try again."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ezin izan da gertaera egutegian gorde. Saiatu berriro."
+          }
         }
       }
     },
@@ -1944,6 +2916,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't verify your identity. Try again."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ezin izan da zure identitatea egiaztatu. Saiatu berriro."
           }
         }
       }
@@ -1957,6 +2935,12 @@
             "state" : "translated",
             "value" : "Name"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Izena"
+          }
         }
       }
     },
@@ -1968,6 +2952,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Medication name"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botikaren izena"
           }
         }
       }
@@ -1981,6 +2971,12 @@
             "state" : "translated",
             "value" : "Name and dose"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Izena eta dosia"
+          }
         }
       }
     },
@@ -1990,6 +2986,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "New"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Berria"
           }
         }
       }
@@ -2004,6 +3006,12 @@
             "state" : "translated",
             "value" : "New medication"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botika berria"
+          }
         }
       }
     },
@@ -2015,6 +3023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Number of pills you currently have at home"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Une honetan etxean dituzun pilulen kopurua"
           }
         }
       }
@@ -2028,6 +3042,12 @@
             "state" : "translated",
             "value" : "OK"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ados"
+          }
         }
       }
     },
@@ -2037,6 +3057,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "missed"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "saltatuta"
           }
         }
       }
@@ -2050,6 +3076,12 @@
             "state" : "translated",
             "value" : "Skipped"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Saltatuta"
+          }
         }
       }
     },
@@ -2061,6 +3093,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To scan the box, allow camera access in Settings."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kaxa eskaneatzeko, eman kamera erabiltzeko baimena Ezarpenak atalean."
           }
         }
       }
@@ -2074,6 +3112,12 @@
             "state" : "translated",
             "value" : "Pills"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pilulak"
+          }
         }
       }
     },
@@ -2086,6 +3130,12 @@
             "state" : "translated",
             "value" : "Pills per dose"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pilulak hartualdiko"
+          }
         }
       }
     },
@@ -2097,6 +3147,12 @@
             "state" : "translated",
             "value" : "Daily schedule"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Eguneroko pauta"
+          }
         }
       }
     },
@@ -2106,6 +3162,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "pending"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "egiteke"
           }
         }
       }
@@ -2119,6 +3181,12 @@
             "state" : "translated",
             "value" : "Pending"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Egiteke"
+          }
         }
       }
     },
@@ -2128,6 +3196,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Asks for confirmation before deleting %@"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Berrespena eskatzen du hau ezabatu aurretik: %@"
           }
         }
       }
@@ -2139,6 +3213,12 @@
             "state" : "machine_translated",
             "value" : "In the morning"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Goizez"
+          }
         }
       }
     },
@@ -2149,6 +3229,12 @@
             "state" : "machine_translated",
             "value" : "In the evening"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gauez"
+          }
         }
       }
     },
@@ -2158,6 +3244,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "In the afternoon"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Arratsaldez"
           }
         }
       }
@@ -2171,6 +3263,12 @@
             "state" : "translated",
             "value" : "Snooze 10 min"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Atzeratu 10 min"
+          }
         }
       }
     },
@@ -2180,6 +3278,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "postponed"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "atzeratuta"
           }
         }
       }
@@ -2193,6 +3297,12 @@
             "state" : "translated",
             "value" : "Snoozed"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Atzeratuta"
+          }
         }
       }
     },
@@ -2203,6 +3313,12 @@
             "state" : "machine_translated",
             "value" : "due at %@"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "aurreikusitako ordua: %@"
+          }
         }
       }
     },
@@ -2212,6 +3328,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "due at %@"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "aurreikusitako ordua: %@"
           }
         }
       }
@@ -2225,6 +3347,12 @@
             "state" : "machine_translated",
             "value" : "First dose"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Lehen hartualdia"
+          }
         }
       }
     },
@@ -2236,6 +3364,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schedule reminder"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Programatu gogorarazlea"
           }
         }
       }
@@ -2249,6 +3383,12 @@
             "state" : "translated",
             "value" : "Progress"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aurrerapena"
+          }
         }
       }
     },
@@ -2261,6 +3401,12 @@
             "state" : "translated",
             "value" : "Today's progress"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gaurko aurrerapena"
+          }
         }
       }
     },
@@ -2270,6 +3416,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It may have been deleted."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Baliteke ezabatu izana."
           }
         }
       }
@@ -2281,6 +3433,12 @@
             "state" : "translated",
             "value" : "Tap to log the dose"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Sakatu hartualdia erregistratzeko"
+          }
         }
       }
     },
@@ -2291,6 +3449,12 @@
             "state" : "machine_translated",
             "value" : "1 dose left"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdi 1 geratzen da"
+          }
         }
       }
     },
@@ -2300,6 +3464,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%lld doses left"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld hartualdi geratzen dira"
           }
         }
       }
@@ -2313,6 +3483,12 @@
             "state" : "translated",
             "value" : "Remove"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kendu"
+          }
         }
       }
     },
@@ -2324,6 +3500,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove time %@"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kendu ordu hau: %@"
           }
         }
       }
@@ -2337,6 +3519,12 @@
             "state" : "translated",
             "value" : "Refill your medication soon."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Lortu laster botika gehiago."
+          }
         }
       }
     },
@@ -2349,6 +3537,12 @@
             "state" : "translated",
             "value" : "Refill %@"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Berritu stocka: %@"
+          }
         }
       }
     },
@@ -2358,6 +3552,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remind me about ${medication} at ${time}"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gogorarazi ${medication}, ordua: ${time}"
           }
         }
       }
@@ -2371,6 +3571,12 @@
             "state" : "translated",
             "value" : "Add refill reminder to calendar"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gehitu stocka berritzeko gogorarazlea egutegian"
+          }
         }
       }
     },
@@ -2382,6 +3588,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reminders"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gogorarazleak"
           }
         }
       }
@@ -2395,6 +3607,12 @@
             "state" : "translated",
             "value" : "Reminders on"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gogorarazleak aktibatuta"
+          }
         }
       }
     },
@@ -2407,6 +3625,12 @@
             "state" : "translated",
             "value" : "Retrieving your data from iCloud."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Zure datuak iCloud-etik berreskuratzen."
+          }
         }
       }
     },
@@ -2418,6 +3642,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Logs a dose and deducts a pill from your stock."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdi bat erregistratzen du eta pilula bat kentzen du stocketik."
           }
         }
       }
@@ -2435,6 +3665,12 @@
             "state" : "new",
             "value" : "Registrada la toma de %1$@ de %2$@. Te quedan %3$@."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdia erregistratu da: %1$@, %2$@. Geratzen zaizuna: %3$@."
+          }
         }
       }
     },
@@ -2446,6 +3682,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record expiry date"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Erregistratu iraungitze-data"
           }
         }
       }
@@ -2459,6 +3701,12 @@
             "state" : "translated",
             "value" : "Log dose"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Erregistratu hartualdia"
+          }
         }
       }
     },
@@ -2468,6 +3716,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Log a dose of ${medication}"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Erregistratu hartualdia: ${medication}"
           }
         }
       }
@@ -2481,6 +3735,12 @@
             "state" : "translated",
             "value" : "Restart the app. If the problem continues, contact support."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Berrabiarazi aplikazioa. Arazoak jarraitzen badu, jarri harremanetan laguntza-zerbitzuarekin."
+          }
         }
       }
     },
@@ -2493,6 +3753,12 @@
             "state" : "translated",
             "value" : "Retry"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Saiatu berriro"
+          }
         }
       }
     },
@@ -2502,6 +3768,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fills in the editor with this data; you'll still need to save to confirm it"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Editorea datu hauekin betetzen du; berresteko, gorde egin beharko duzu"
           }
         }
       }
@@ -2516,6 +3788,12 @@
             "state" : "machine_translated",
             "value" : "Fill in the name and dose using the detected text"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Izena eta dosia detektatutako testuarekin betetzen ditu"
+          }
         }
       }
     },
@@ -2527,6 +3805,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Fill In by Hand"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Bete eskuz"
           }
         }
       }
@@ -2540,6 +3824,12 @@
             "state" : "translated",
             "value" : "Subtracts a pill from your stock and logs the dose"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pilula bat kentzen du stocketik eta hartualdia erregistratzen du"
+          }
         }
       }
     },
@@ -2551,6 +3841,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check your medication's expiry date."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Begiratu zure botiken iraungitze-data."
           }
         }
       }
@@ -2564,6 +3860,12 @@
             "state" : "translated",
             "value" : "Runs out on %@"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Agortze-data: %@"
+          }
         }
       }
     },
@@ -2574,6 +3876,12 @@
             "state" : "machine_translated",
             "value" : "Its schedule and dose history are deleted too, and its reminders stop. This can’t be undone."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Haren pauta eta hartualdien historia ere ezabatuko dira, eta abisuek ez dute gehiago joko. Ezin da desegin."
+          }
         }
       }
     },
@@ -2583,6 +3891,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Your changes were saved, but the calendar couldn’t be updated. %@"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gorde da, baina ezin izan da egutegia eguneratu. %@"
           }
         }
       }
@@ -2595,6 +3909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This box has been added to the stock of %@."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kaxa hau stockera gehitu da: %@."
           }
         }
       }
@@ -2614,6 +3934,12 @@
             "state" : "new",
             "value" : "Se han sumado %1$lld unidades al stock de %2$@."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%2$@ botikaren stockera gehitutako unitateak: %1$lld."
+          }
         }
       }
     },
@@ -2625,6 +3951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select the dose time"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aukeratu hartualdiaren ordua"
           }
         }
       }
@@ -2638,6 +3970,12 @@
             "state" : "translated",
             "value" : "No camera access"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kamerarako sarbiderik ez"
+          }
         }
       }
     },
@@ -2650,6 +3988,12 @@
             "state" : "translated",
             "value" : "No connection to CIMA"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "CIMArekin konexiorik ez"
+          }
         }
       }
     },
@@ -2659,6 +4003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No medications"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botikarik ez"
           }
         }
       }
@@ -2672,6 +4022,12 @@
             "state" : "translated",
             "value" : "no schedule"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "pautarik gabe"
+          }
         }
       }
     },
@@ -2684,6 +4040,12 @@
             "state" : "translated",
             "value" : "No schedule"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pautarik gabe"
+          }
         }
       }
     },
@@ -2693,6 +4055,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No active schedule"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ez dago pauta aktiborik"
           }
         }
       }
@@ -2706,6 +4074,12 @@
             "state" : "translated",
             "value" : "out of stock"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "stockik gabe"
+          }
         }
       }
     },
@@ -2717,6 +4091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Out of stock"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Stockik gabe"
           }
         }
       }
@@ -2730,6 +4110,12 @@
             "state" : "translated",
             "value" : "No doses today"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gaur hartualdirik ez"
+          }
         }
       }
     },
@@ -2741,6 +4127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Calendar sync"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Egutegiarekin sinkronizatzea"
           }
         }
       }
@@ -2754,6 +4146,12 @@
             "state" : "translated",
             "value" : "Syncing with iCloud"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "iCloud-ekin sinkronizatzen"
+          }
         }
       }
     },
@@ -2765,6 +4163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Syncing…"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Sinkronizatzen…"
           }
         }
       }
@@ -2778,6 +4182,12 @@
             "state" : "translated",
             "value" : "Requests verification with Face ID or Touch ID"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Face ID edo Touch ID bidez egiaztatzeko eskatzen du"
+          }
         }
       }
     },
@@ -2789,6 +4199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Current stock"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Oraingo stocka"
           }
         }
       }
@@ -2802,6 +4218,12 @@
             "state" : "translated",
             "value" : "Current stock in pills"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Oraingo stocka, piluletan"
+          }
         }
       }
     },
@@ -2813,6 +4235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stock updated"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Stocka eguneratu da"
           }
         }
       }
@@ -2826,6 +4254,12 @@
             "state" : "translated",
             "value" : "Low stock"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Stock gutxi"
+          }
         }
       }
     },
@@ -2838,6 +4272,12 @@
             "state" : "translated",
             "value" : "Low stock · %lld days"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Stock gutxi · Egunak: %lld"
+          }
         }
       }
     },
@@ -2847,6 +4287,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Stock unchanged"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Stocka ez da aldatu"
           }
         }
       }
@@ -2866,6 +4312,12 @@
             "state" : "new",
             "value" : "Sumar %1$lld uds. al stock de %2$@"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gehitu %2$@ botikaren stockera (unitateak: %1$lld)"
+          }
         }
       }
     },
@@ -2877,6 +4329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add this box to the stock of %@"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Gehitu kaxa hau %@ botikaren stockera"
           }
         }
       }
@@ -2896,6 +4354,12 @@
             "state" : "new",
             "value" : "Te quedan %1$@ de %2$@, para %3$@."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%2$@ botikatik geratzen zaizuna: %1$@. Iraupena: %3$@."
+          }
         }
       }
     },
@@ -2913,6 +4377,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Te quedan %1$@ de %2$@."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%2$@ botikatik geratzen zaizuna: %1$@."
           }
         }
       }
@@ -2932,6 +4402,12 @@
             "state" : "new",
             "value" : "Te recordaré tomar %1$@ a las %2$@."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@ hartzeko gogoraraziko dizut. Ordua: %2$@."
+          }
         }
       }
     },
@@ -2943,6 +4419,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You have a dose due."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdi bat duzu egiteke."
           }
         }
       }
@@ -2956,6 +4438,12 @@
             "state" : "machine_translated",
             "value" : "Schedule type"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pauta mota"
+          }
         }
       }
     },
@@ -2968,6 +4456,12 @@
             "state" : "machine_translated",
             "value" : "Tap to turn this day on or off"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Sakatzean, egun hau aktibatu edo desaktibatu egiten du"
+          }
         }
       }
     },
@@ -2977,6 +4471,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Dose logged, %@ left"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdia erregistratu da. Geratzen zaizuna: %@"
           }
         }
       }
@@ -2990,6 +4490,12 @@
             "state" : "translated",
             "value" : "Dose logged, %@ left"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdia erregistratu da. Geratzen zaizuna: %@"
+          }
         }
       }
     },
@@ -3002,6 +4508,12 @@
             "state" : "translated",
             "value" : "Dose already logged"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdia dagoeneko erregistratuta"
+          }
         }
       }
     },
@@ -3011,6 +4523,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "taken"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "hartuta"
           }
         }
       }
@@ -3023,6 +4541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taken"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartuta"
           }
         }
       }
@@ -3042,6 +4566,12 @@
             "state" : "new",
             "value" : "Tomar %1$@ (%2$@)"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartu %1$@ (%2$@)"
+          }
         }
       }
     },
@@ -3053,6 +4583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 day"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "egun 1"
           }
         }
       }
@@ -3066,6 +4602,12 @@
             "state" : "translated",
             "value" : "Units"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Unitateak"
+          }
         }
       }
     },
@@ -3077,6 +4619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld days"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%lld egun inguru"
           }
         }
       }
@@ -3090,6 +4638,12 @@
             "state" : "machine_translated",
             "value" : "Use the camera to fill in the name and dose from the box"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Kamera erabiltzen du izena eta dosia kaxatik betetzeko"
+          }
         }
       }
     },
@@ -3099,6 +4653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use this data"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Erabili datuak"
           }
         }
       }
@@ -3110,6 +4670,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Use detected text"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Erabili detektatutako testua"
           }
         }
       }
@@ -3129,6 +4695,12 @@
             "state" : "new",
             "value" : "El nombre del medicamento no puede estar vacío."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Botikaren izena ezin da hutsik egon."
+          }
         }
       }
     },
@@ -3146,6 +4718,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "La pauta debe tener al menos una toma programada."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Pautak gutxienez programatutako hartualdi bat izan behar du."
           }
         }
       }
@@ -3165,6 +4743,12 @@
             "state" : "new",
             "value" : "Las existencias no pueden ser negativas."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Stocka ezin da negatiboa izan."
+          }
         }
       }
     },
@@ -3182,6 +4766,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Las pastillas por toma deben ser mayores que cero."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Hartualdi bakoitzeko pilula kopuruak zero baino handiagoa izan behar du."
           }
         }
       }
@@ -3201,6 +4791,12 @@
             "state" : "new",
             "value" : "Elige cada cuántas horas: 4, 6, 8 o 12, para que las tomas queden repartidas por igual a lo largo del día."
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Aukeratu zenbat ordutik behin: 4, 6, 8 edo 12, hartualdiak egunean zehar tarte berdinetan banatzeko."
+          }
         }
       }
     },
@@ -3213,6 +4809,12 @@
             "state" : "machine_translated",
             "value" : "Try Again"
           }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Saiatu berriro"
+          }
         }
       }
     },
@@ -3222,6 +4824,12 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Scan the box again. If it still doesn’t work, enter the details manually."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Eskaneatu kaxa berriro. Oraindik huts egiten badu, sartu datuak eskuz."
           }
         }
       }
@@ -3234,6 +4842,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "It's already been added to the stock of %@."
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Dagoeneko gehituta dago %@ botikaren stockera."
           }
         }
       }

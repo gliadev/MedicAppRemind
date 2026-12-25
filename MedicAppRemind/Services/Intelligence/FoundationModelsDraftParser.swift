@@ -14,6 +14,12 @@
 import Foundation
 import FoundationModels
 
+/// The entry point is only offered when the person can write in the language the
+/// app is showing them: Basque, for one, is not supported by the on-device model.
+func canDescribe(modelAvailable: Bool, appLanguage: String, supportsLocale: (Locale) -> Bool) -> Bool {
+    modelAvailable && supportsLocale(Locale(identifier: appLanguage))
+}
+
 struct FoundationModelsDraftParser: MedicationDraftParsing {
 
     /// Static role prompt. English on purpose (it is code, not UI); the
@@ -53,9 +59,19 @@ struct FoundationModelsDraftParser: MedicationDraftParsing {
         SystemLanguageModel(useCase: .general, guardrails: .permissiveContentTransformations)
     }
 
+    /// The localization the app is actually showing, not the device language.
+    private let appLanguage: String
+
+    init(appLanguage: String = Bundle.main.preferredLocalizations.first ?? "es") {
+        self.appLanguage = appLanguage
+    }
+
     var isAvailable: Bool {
-        if case .available = Self.makeModel().availability { return true }
-        return false
+        let model = Self.makeModel()
+        let modelAvailable = if case .available = model.availability { true } else { false }
+        return canDescribe(modelAvailable: modelAvailable, appLanguage: appLanguage) {
+            model.supportsLocale($0)
+        }
     }
 
     func parseDraft(from text: String) async throws -> MedicationDraft {
