@@ -42,15 +42,11 @@ struct TodayProgressCard: View {
     }
 
     private var remainingLabel: String {
-        switch remaining {
-        case 0: "¡Todo tomado por hoy!"
-        case 1: "Queda 1 toma pendiente"
-        default: "Quedan \(remaining) tomas pendientes"
-        }
+        remainingDosesText(remaining)
     }
 
     private var accessibilityDescription: String {
-        "\(done) de \(total) tomas completadas. \(remainingLabel)"
+        String(localized: "\(done) de \(total) tomas completadas. \(remainingLabel)")
     }
 }
 
