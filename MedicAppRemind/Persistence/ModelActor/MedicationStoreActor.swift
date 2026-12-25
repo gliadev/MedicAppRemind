@@ -6,6 +6,9 @@
 //  a `ModelContext` or `@Model` cross its boundary: callers pass domain value
 //  types and `UUID`s in, and receive domain value types out.
 //
+//  F11.S5 — Every write goes through `saveOrRollback`: all or nothing, so a failed
+//  write never leaves changes pending for the next save.
+//
 
 import Foundation
 import SwiftData
@@ -22,42 +25,13 @@ actor MedicationStoreActor {
         return try modelContext.fetch(descriptor).map { $0.toDomain() }
     }
 
-    /// Inserts the medication, or updates the existing record with the same `id`.
-    /// Idempotent by `id`: a second call with the same id never creates a duplicate.
-    func upsert(_ medication: Medication) throws {
-        let model = try existingMedication(id: medication.id) ?? insertedMedication()
-        model.apply(medication)
-        try modelContext.save()
-    }
-
     /// Deletes the medication with the given `id` (cascading to its schedules and
-    /// logs). A missing id is a no-op.
+    /// logs). A missing id is a no-op. Wired to the UI in F11.S11.
     func delete(id: UUID) throws {
         guard let model = try existingMedication(id: id) else { return }
-        modelContext.delete(model)
-        try modelContext.save()
-    }
-
-    /// Records a logged dose against its medication.
-    /// Throws `PersistenceError.orphanIntakeLog` when the medication is unknown.
-    func appendIntakeLog(_ log: IntakeLog) throws {
-        guard let medication = try existingMedication(id: log.medicationID) else {
-            throw PersistenceError.orphanIntakeLog
+        try saveOrRollback {
+            modelContext.delete(model)
         }
-        let model = IntakeLogModel()
-        model.apply(log)
-        model.medication = medication
-        modelContext.insert(model)
-        try modelContext.save()
-    }
-
-    /// Subtracts `pills` from the medication's stock, clamped at zero (stock is
-    /// never negative). A missing id is a no-op.
-    func decrementStock(medicationID: UUID, by pills: Double) throws {
-        guard let model = try existingMedication(id: medicationID) else { return }
-        model.currentStock = max(0, model.currentStock - pills)
-        model.updatedAt = .now
-        try modelContext.save()
     }
 
     /// Records a confirmed dose: appends the log and subtracts stock in one save,
@@ -71,13 +45,14 @@ actor MedicationStoreActor {
         guard let medication = try existingMedication(id: log.medicationID) else {
             throw PersistenceError.orphanIntakeLog
         }
-        let model = IntakeLogModel()
-        model.apply(log)
-        model.medication = medication
-        modelContext.insert(model)
-        medication.currentStock = max(0, medication.currentStock - pills)
-        medication.updatedAt = .now
-        try modelContext.save()
+        try saveOrRollback {
+            let model = IntakeLogModel()
+            model.apply(log)
+            model.medication = medication
+            modelContext.insert(model)
+            medication.currentStock = max(0, medication.currentStock - pills)
+            medication.updatedAt = .now
+        }
         return true
     }
 
@@ -118,9 +93,26 @@ actor MedicationStoreActor {
     /// no-op.
     func setCalendarEventIDs(_ identifiers: [String], medicationID: UUID) throws {
         guard let model = try existingMedication(id: medicationID) else { return }
-        model.calendarEventIDs = identifiers
-        model.updatedAt = .now
-        try modelContext.save()
+        try saveOrRollback {
+            model.calendarEventIDs = identifiers
+            model.updatedAt = .now
+        }
+    }
+
+    /// Applies `changes` and saves them as one write: all or nothing.
+    ///
+    /// A `save()` that throws keeps the pending changes in the context, so the next,
+    /// unrelated save would persist a half-applied write. On any failure, from `changes`
+    /// or from the save, this rolls the context back (`ModelContext.rollback()` discards
+    /// pending inserts and deletes and restores changed models) and rethrows (F11.S5).
+    func saveOrRollback(_ changes: () throws -> Void) throws {
+        do {
+            try changes()
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            throw error
+        }
     }
 
     // MARK: - Helpers
@@ -135,11 +127,5 @@ actor MedicationStoreActor {
         var descriptor = FetchDescriptor<IntakeLogModel>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
         return try modelContext.fetch(descriptor).first
-    }
-
-    private func insertedMedication() -> MedicationModel {
-        let model = MedicationModel()
-        modelContext.insert(model)
-        return model
     }
 }

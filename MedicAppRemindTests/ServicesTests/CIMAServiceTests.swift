@@ -85,22 +85,43 @@ struct CIMAServiceTests {
         let presentaciones = try await sut.presentaciones(nregistro: "70310")
 
         #expect(presentaciones.map(\.cn) == ["662025", "662026"])
-        #expect(PackageUnitsParser.packageUnits(fromPresentationName: presentaciones[1].nombre) == 40)
+        let second = try #require(presentaciones.last)
+        #expect(PackageUnitsParser.packageUnits(fromPresentationName: second.nombre) == 40)
     }
 
     // MARK: - Errors
 
-    @Test("A CN with no match (204, empty body) surfaces as .notFound, not a decoding crash")
-    func unmatchedCNSurfacesNotFound() async throws {
+    /// F11.S9 — One condition per case, so each half of the guard is proven on its own:
+    /// a non-200 status with a body, and a 200 with an empty body (CIMA's 204 has both).
+    @Test(
+        "A CN with no match surfaces as .notFound, not a decoding crash",
+        arguments: [
+            (status: 204, body: ""),
+            (status: 404, body: "{}"),
+            (status: 200, body: ""),
+        ]
+    )
+    func unmatchedCNSurfacesNotFound(_ testCase: (status: Int, body: String)) async throws {
         let sut = await makeSUT()
         await URLProtocolStubStore.shared.stub(
             url: "https://cima.aemps.es/cima/rest/medicamento?cn=000000",
-            data: Data(),
-            statusCode: 204
+            data: Data(testCase.body.utf8),
+            statusCode: testCase.status
         )
 
         await #expect(throws: LookupError.notFound) {
             try await sut.medicamento(for: .cn("000000"))
+        }
+    }
+
+    @Test("A request that fails before any response surfaces as .network")
+    func failedRequestSurfacesNetworkError() async throws {
+        // Nothing stubbed: the stub protocol fails the request, as a dropped
+        // connection would.
+        let sut = await makeSUT()
+
+        await #expect(throws: LookupError.network) {
+            try await sut.medicamento(for: .cn("681957"))
         }
     }
 
@@ -139,6 +160,10 @@ struct CIMAServiceTests {
         await URLProtocolStubStore.shared.stub(url: nregUrl, data: Data(CIMAFixtures.medicamento70310.utf8))
         await URLProtocolStubStore.shared.stub(url: cnUrl, data: Data(CIMAFixtures.medicamento70310.utf8))
 
+        _ = try await sut.medicamento(for: .nregistro("70310"))
+        // A different identifier is not served from the first one's cache entry…
+        _ = try await sut.medicamento(for: .cn("662025"))
+        // …and each one, asked again, is served from its own entry.
         _ = try await sut.medicamento(for: .nregistro("70310"))
         _ = try await sut.medicamento(for: .cn("662025"))
 

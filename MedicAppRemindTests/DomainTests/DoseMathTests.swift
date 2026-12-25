@@ -48,6 +48,22 @@ struct DoseMathTests {
         #expect(makeSchedule(.everyNHours(0)).dosesPerDay == 0)
     }
 
+    /// F11.S5 (bug 8) — Stock days and the refill date are computed from `dosesPerDay`, so
+    /// it must count exactly the reminders the patient gets. 5 h is a legacy interval
+    /// (D3 no longer accepts it) whose 5 daily reminders used to count as 4.8 doses.
+    @Test("Every N hours counts as many doses a day as reminders it fires", arguments: [
+        (hours: 4, doses: 6.0),
+        (hours: 6, doses: 4.0),
+        (hours: 8, doses: 3.0),
+        (hours: 12, doses: 2.0),
+        (hours: 5, doses: 5.0)
+    ])
+    func intervalDosesMatchItsReminders(_ testCase: (hours: Int, doses: Double)) throws {
+        let schedule = makeSchedule(.everyNHours(testCase.hours), startDate: try isoDate("2026-06-09T06:00:00Z"))
+        #expect(schedule.dosesPerDay == testCase.doses)
+        #expect(Double(schedule.doseTriggerComponents(calendar: try utcCalendar()).count) == testCase.doses)
+    }
+
     // MARK: - remainingDays
 
     @Test("Thirty pills, one per dose, once a day, last thirty days")
@@ -96,6 +112,20 @@ struct DoseMathTests {
         #expect(med.refillDate(from: base, for: schedule, calendar: calendar) == expected)
     }
 
+    @Test("Refill date floors fractional days to the last day a full dose is available")
+    func refillDateFloorsFractionalDays() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let base = try Date("2026-06-09T08:00:00Z", strategy: .iso8601)
+        // 10 pills at 3 doses/day = 3.33 days → 3 whole days, never rounded up to 4.
+        let med = makeMedication(pillsPerDose: 1, currentStock: 10)
+        let schedule = makeSchedule(.daily, times: [
+            DateComponents(hour: 8), DateComponents(hour: 14), DateComponents(hour: 20),
+        ])
+        let expected = try Date("2026-06-12T08:00:00Z", strategy: .iso8601)
+        #expect(med.refillDate(from: base, for: schedule, calendar: calendar) == expected)
+    }
+
     @Test("Refill date is nil when the schedule never fires")
     func refillDateIsNilWithoutDoses() {
         let med = makeMedication(currentStock: 30)
@@ -113,7 +143,21 @@ struct DoseMathTests {
     @Test("Ten remaining days over a seven-day threshold is not low stock")
     func tenDaysOverSevenThresholdIsNotLow() {
         let med = makeMedication(currentStock: 10, lowStockThresholdDays: 7)
-        #expect(!med.isLowStock(for: makeSchedule(.daily, times: [DateComponents(hour: 9)])))
+        #expect(med.isLowStock(for: makeSchedule(.daily, times: [DateComponents(hour: 9)])) == false)
+    }
+
+    @Test("Exactly the threshold (7 days with a 7-day threshold) is already low stock")
+    func exactlyAtThresholdIsLow() {
+        let med = makeMedication(currentStock: 7, lowStockThresholdDays: 7)
+        #expect(med.isLowStock(for: makeSchedule(.daily, times: [DateComponents(hour: 9)])))
+    }
+
+    @Test("One dose above the threshold (7.5 days) is not low stock yet")
+    func justAboveThresholdIsNotLow() {
+        // 15 pills at 2 doses/day = 7.5 days > 7.
+        let med = makeMedication(currentStock: 15, lowStockThresholdDays: 7)
+        let twiceDaily = makeSchedule(.daily, times: [DateComponents(hour: 9), DateComponents(hour: 21)])
+        #expect(med.isLowStock(for: twiceDaily) == false)
     }
 
     @Test("Out of stock is low stock")
@@ -125,6 +169,6 @@ struct DoseMathTests {
     @Test("A medication that is never consumed is not low stock")
     func noDosesIsNotLow() {
         let med = makeMedication(currentStock: 0, lowStockThresholdDays: 7)
-        #expect(!med.isLowStock(for: makeSchedule(.daily, times: [])))
+        #expect(med.isLowStock(for: makeSchedule(.daily, times: [])) == false)
     }
 }

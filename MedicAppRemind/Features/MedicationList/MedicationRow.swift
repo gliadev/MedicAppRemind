@@ -44,16 +44,16 @@ struct MedicationRow: View {
     }
 
     private func rowLabel(medication: Medication, schedules: [DoseSchedule]) -> String {
-        guard let first = schedules.first else {
+        guard !schedules.isEmpty else {
             return medication.doseLabel.isEmpty
                 ? medication.name
                 : "\(medication.name), \(medication.doseLabel)"
         }
-        return medication.accessibilityDescription(for: first)
+        return medication.accessibilityDescription(for: schedules)
     }
 
     private func rowValue(stockStatus: StockStatus) -> String {
-        stockStatus.remainingDays.map { "\($0) días" } ?? ""
+        stockStatus.remainingDays.map { dayCountText($0) } ?? ""
     }
 }
 

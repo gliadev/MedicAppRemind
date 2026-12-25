@@ -25,11 +25,35 @@ struct StockStatusTests {
 
     @Test("Supply at or below the threshold reports low")
     func lowStatusAtThreshold() {
-        let medication = makeMedication(currentStock: 5, lowStockThresholdDays: 7)
+        // Exactly 7 days left with a 7-day threshold: the boundary is already low.
+        let medication = makeMedication(currentStock: 7, lowStockThresholdDays: 7)
 
         let status = medication.stockStatus(for: [makeSchedule()])
 
-        #expect(status == StockStatus(level: .low, remainingDays: 5))
+        #expect(status == StockStatus(level: .low, remainingDays: 7))
+    }
+
+    @Test("One day above the threshold is still OK")
+    func okStatusJustAboveThreshold() {
+        let medication = makeMedication(currentStock: 8, lowStockThresholdDays: 7)
+
+        let status = medication.stockStatus(for: [makeSchedule()])
+
+        #expect(status == StockStatus(level: .ok, remainingDays: 8))
+    }
+
+    @Test("With several schedules, the one that runs out first decides the level")
+    func soonestScheduleDecides() {
+        // 20 pills: once a day lasts 20 days (OK), three times a day 6.67 days (low).
+        let medication = makeMedication(currentStock: 20, lowStockThresholdDays: 7)
+        let onceDaily = makeSchedule()
+        let thriceDaily = makeSchedule(.daily, times: [
+            DateComponents(hour: 8), DateComponents(hour: 14), DateComponents(hour: 20),
+        ])
+
+        let status = medication.stockStatus(for: [onceDaily, thriceDaily])
+
+        #expect(status == StockStatus(level: .low, remainingDays: 6))
     }
 
     @Test("Out of stock reports critical with zero days")

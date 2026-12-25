@@ -100,12 +100,17 @@ private struct TodayContentView: View {
                             )
                         }
                     } else {
-                        ForEach(groupedSlots, id: \.0) { period, periodSlots in
-                            TodaySectionView(
-                                period: period,
-                                slots: periodSlots,
-                                onToggle: toggleDose
-                            )
+                        // Redrawn at the start of every minute while on screen, so a dose
+                        // turns "Atrasada" without leaving and coming back (F11.S7).
+                        TimelineView(.everyMinute) { context in
+                            ForEach(groupedSlots, id: \.0) { period, periodSlots in
+                                TodaySectionView(
+                                    period: period,
+                                    slots: periodSlots,
+                                    now: context.date,
+                                    onToggle: toggleDose
+                                )
+                            }
                         }
                     }
                 }
@@ -136,18 +141,19 @@ private struct TodayContentView: View {
 
     // MARK: - Actions
 
+    /// Logs the slot's dose through the same path as the notification and Siri, so the
+    /// dose is one occurrence (`slot.id`) whichever path logs it first. Stock moved, so
+    /// the low-stock alert is reprogrammed.
     private func toggleDose(_ slot: DoseSlot) {
         guard let store, !slot.isTaken else { return }
         Task {
-            let log = IntakeLog(
-                id: slot.id,
+            let didRecord = (try? await logScheduledDose(
                 medicationID: slot.medicationID,
                 scheduledAt: slot.scheduledAt,
                 takenAt: .now,
-                status: .taken,
-                pillsTaken: slot.pillsPerDose
-            )
-            _ = try? await store.recordIntake(log, decrementingStockBy: slot.pillsPerDose)
+                using: store
+            )) ?? false
+            if didRecord { await NotificationService.shared.refreshAllReminders() }
         }
     }
 }

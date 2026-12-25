@@ -38,6 +38,11 @@ struct EditorFocusTests {
         #expect(EditorField.firstInvalidField(for: [.emptySchedule]) == .schedule)
     }
 
+    @Test("unsupportedInterval alone → .schedule (F11.S5, D3)")
+    func unsupportedIntervalAlone() {
+        #expect(EditorField.firstInvalidField(for: [.unsupportedInterval]) == .schedule)
+    }
+
     @Test("name error takes priority over all others")
     func namePriority() {
         let all: Set<ValidationError> = [

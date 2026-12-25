@@ -49,4 +49,17 @@ struct CalendarSyncReducerTests {
         let plan = CalendarSyncIntent.scheduleChanged.reconcile(against: [])
         #expect(plan == CalendarSyncPlan(identifiersToRemove: [], createsEvents: false))
     }
+
+    // MARK: - changesNothing (F11.S10)
+
+    @Test("A plan that removes nothing and creates nothing changes nothing")
+    func emptyPlanChangesNothing() {
+        #expect(CalendarSyncPlan(identifiersToRemove: [], createsEvents: false).changesNothing == true)
+    }
+
+    @Test("A plan that removes or creates something changes something")
+    func nonEmptyPlansChangeSomething() {
+        #expect(CalendarSyncPlan(identifiersToRemove: ["a"], createsEvents: false).changesNothing == false)
+        #expect(CalendarSyncPlan(identifiersToRemove: [], createsEvents: true).changesNothing == false)
+    }
 }

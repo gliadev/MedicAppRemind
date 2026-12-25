@@ -134,7 +134,7 @@ struct CodeScannerView: UIViewRepresentable {
                 guard let readable = object as? AVMetadataMachineReadableCodeObject,
                       let value = readable.stringValue,
                       let symbology = ScanSymbology(metadataType: readable.type),
-                      debouncer.shouldHandle(value) else { continue }
+                      debouncer.shouldHandle(value, at: .now) else { continue }
                 let forward = onCode
                 Task { @MainActor in forward(value, symbology) }
             }

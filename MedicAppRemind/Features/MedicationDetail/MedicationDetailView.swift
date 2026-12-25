@@ -19,12 +19,22 @@ struct MedicationDetailView: View {
     @Query private var medications: [MedicationModel]
 
     @Environment(\.medicationStore) private var store
+    @Environment(\.calendarSync) private var calendarSync
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var isRecording = false
     @State private var errorMessage: String?
+    /// Why the last "Registrar toma" wrote nothing (D1): that dose was already logged,
+    /// or there is none today. `nil` after a dose is recorded.
+    @State private var doseStatusMessage: String?
     @State private var showingEditor = false
+    @State private var showingDeleteConfirmation = false
+    @State private var isDeleting = false
+    /// Set when the medication was deleted but its calendar events could not be removed;
+    /// the alert says so, and closing it leaves the (now gone) detail.
+    @State private var showingCalendarNotCleaned = false
 
     let medicationID: UUID
 
@@ -56,6 +66,11 @@ struct MedicationDetailView: View {
         } message: {
             Text(errorMessage ?? "")
         }
+        .alert("Medicamento eliminado", isPresented: $showingCalendarNotCleaned) {
+            Button("OK") { dismiss() }
+        } message: {
+            Text("No se han podido quitar sus eventos del calendario. Puedes borrarlos desde la app Calendario.")
+        }
     }
 
     // MARK: - Detail layout
@@ -81,6 +96,16 @@ struct MedicationDetailView: View {
                 )
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+            }
+
+            // At accessibility sizes the button is too tall to float over the content,
+            // so it becomes a row right after the stock cards.
+            if dynamicTypeSize.isAccessibilitySize {
+                Section {
+                    registerDoseControls(for: medication)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
             }
 
             ForEach(schedules.indices, id: \.self) { i in
@@ -109,6 +134,8 @@ struct MedicationDetailView: View {
             }
 
             MedicationCalendarSection(medication: model)
+
+            deleteSection(for: medication)
         }
         .listStyle(.insetGrouped)
         .navigationTitle(medication.name)
@@ -117,11 +144,69 @@ struct MedicationDetailView: View {
                 Button("Editar") { showingEditor = true }
             }
         }
+        .confirmationDialog(
+            "¿Eliminar \(medication.name)?",
+            isPresented: $showingDeleteConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Eliminar medicamento", role: .destructive) {
+                Task { await delete(medication) }
+            }
+            Button("Cancelar", role: .cancel) {}
+        } message: {
+            Text("Se borrarán también su pauta y su historial de tomas, y dejarán de sonar sus avisos. No se puede deshacer.")
+        }
         .sheet(isPresented: $showingEditor) {
             MedicationEditorView(medication: medication, schedule: schedules.first)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            registerDoseButton(for: medication)
+        // safeAreaBar (not safeAreaInset): besides making room, it extends the scroll edge
+        // effect, so content passing under the floating button blurs instead of mixing with it.
+        .safeAreaBar(edge: .bottom, spacing: 0) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                registerDoseControls(for: medication)
+            }
+        }
+    }
+
+    // MARK: - Delete
+
+    /// Last section of the list, away from "Registrar toma" so it is never tapped by
+    /// mistake; the confirmation names the medication. The mockup has no delete action.
+    private func deleteSection(for medication: Medication) -> some View {
+        Section {
+            Button("Eliminar medicamento", systemImage: "trash", role: .destructive) {
+                showingDeleteConfirmation = true
+            }
+            .disabled(isDeleting || store == nil)
+            .accessibilityHint("Pide confirmación antes de eliminar \(medication.name)")
+        }
+    }
+
+    /// Deletes the medication, its calendar events and its reminders, then leaves the
+    /// detail. A calendar failure doesn't block the deletion; it is reported first.
+    private func delete(_ medication: Medication) async {
+        guard let store else { return }
+        isDeleting = true
+        defer { isDeleting = false }
+        do {
+            let outcome = try await deleteMedication(
+                id: medication.id,
+                using: store,
+                removingCalendarEvents: {
+                    guard let calendarSync else { return }
+                    try await calendarSync.apply(.disable, to: medication.id)
+                }
+            )
+            await NotificationService.shared.refreshAllReminders()
+            AccessibilityNotification.Announcement(
+                String(localized: "\(medication.name) eliminado.")
+            ).post()
+            switch outcome {
+            case .deleted: dismiss()
+            case .deletedCalendarNotCleaned: showingCalendarNotCleaned = true
+            }
+        } catch {
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
     }
 
@@ -199,37 +284,59 @@ struct MedicationDetailView: View {
 
     // MARK: - Primary action button
 
+    /// The button plus the note explaining why a tap wrote nothing. Shown as a floating
+    /// bar at regular sizes and as a list row at accessibility sizes.
     @ViewBuilder
-    private func registerDoseButton(for medication: Medication) -> some View {
-        Button("Registrar toma", systemImage: "checkmark.circle") {
-            Task { await recordDose(for: medication) }
+    private func registerDoseControls(for medication: Medication) -> some View {
+        VStack(spacing: 0) {
+            if let doseStatusMessage {
+                Text(doseStatusMessage)
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(.regularMaterial, in: .rect(cornerRadius: 12))
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+            }
+            Button("Registrar toma", systemImage: "checkmark.circle") {
+                Task { await recordDose(for: medication) }
+            }
+            .buttonStyle(.glassProminent)
+            .controlSize(.large)
+            .frame(maxWidth: .infinity)
+            .padding()
+            .disabled(isRecording || store == nil)
+            .accessibilityHint("Resta una pastilla del stock y registra la toma")
         }
-        .buttonStyle(.glassProminent)
-        .controlSize(.large)
-        .frame(maxWidth: .infinity)
-        .padding()
-        .disabled(isRecording || store == nil)
-        .accessibilityHint("Resta una pastilla del stock y registra la toma")
     }
 
     // MARK: - Dose recording
 
+    /// Logs today's dose nearest to now (D1), the same dose Hoy shows, so it is never
+    /// discounted twice. When nothing is written, a note above the button and a
+    /// VoiceOver announcement say why.
     private func recordDose(for medication: Medication) async {
         guard let store else { return }
-        let remainingAfter = max(0, medication.currentStock - medication.pillsPerDose)
-        let log = IntakeLog(
-            id: UUID(),
-            medicationID: medication.id,
-            scheduledAt: .now,
-            takenAt: .now,
-            status: .taken,
-            pillsTaken: medication.pillsPerDose
-        )
         isRecording = true
         defer { isRecording = false }
         do {
-            _ = try await store.recordIntake(log, decrementingStockBy: medication.pillsPerDose)
-            let announcement = medication.doseRegisteredAnnouncement(remainingAfter: remainingAfter)
+            let logged = try await logNearestDose(medicationID: medication.id, using: store, at: .now)
+            let announcement: String
+            switch logged.outcome {
+            case .recorded:
+                doseStatusMessage = nil
+                announcement = medication.doseRegisteredAnnouncement(remainingAfter: logged.remainingPills)
+                // Stock moved, so the low-stock alert is reprogrammed.
+                await NotificationService.shared.refreshAllReminders()
+            case .alreadyRecorded(let scheduledAt):
+                let time = scheduledAt.formatted(date: .omitted, time: .shortened)
+                announcement = String(localized: "La toma de \(time) ya estaba registrada.")
+                doseStatusMessage = announcement
+            case .noDoseToday:
+                announcement = String(localized: "Hoy no hay tomas previstas.")
+                doseStatusMessage = announcement
+            }
             AccessibilityNotification.Announcement(announcement).post()
         } catch {
             errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription

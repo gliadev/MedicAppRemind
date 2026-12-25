@@ -8,6 +8,10 @@
 //  reducers what to do, and dispatches that to the store actor, the notification
 //  service, and the router.
 //
+//  F11.S5 — The dose comes from the payload (its time of day, or the original instant
+//  of a snooze), not from the delivery date, so a late or postponed notification still
+//  logs the dose Hoy shows.
+//
 
 import Foundation
 import UserNotifications
@@ -31,14 +35,16 @@ final class NotificationCoordinator: NSObject {
         self.router = router
     }
 
-    /// Dispatches a decided outcome. The `scheduledAt` instant identifies the dose
-    /// occurrence, so "Tomada" stays idempotent across a double tap.
-    private func handle(_ outcome: DoseResponse, scheduledAt: Date) async {
+    /// Dispatches a decided outcome. The dose is the occurrence the payload names,
+    /// resolved against the delivery date, so "Tomada" stays idempotent across a double
+    /// tap, a late delivery and a snooze, and matches the dose Hoy shows.
+    private func handle(_ outcome: DoseResponse, payload: DosePayload?, deliveredAt: Date) async {
+        let scheduledAt = payload?.scheduledOccurrence(deliveredAt: deliveredAt, calendar: .current) ?? deliveredAt
         switch outcome {
         case .recordTaken(let medicationID):
             await recordTaken(medicationID: medicationID, scheduledAt: scheduledAt)
         case .snooze(let medicationID):
-            await snooze(medicationID: medicationID)
+            await snooze(medicationID: medicationID, scheduledAt: scheduledAt)
         case .openDetail(let medicationID):
             router.openMedication(medicationID)
         case .ignore:
@@ -50,23 +56,21 @@ final class NotificationCoordinator: NSObject {
     /// reminders (stock moved, so the refill date moved). Idempotent: the actor
     /// no-ops a repeat of the same occurrence, and we only refresh when it wrote.
     private func recordTaken(medicationID: UUID, scheduledAt: Date) async {
-        guard let medication = try? await store.medication(id: medicationID) else { return }
-        let recorded = recordedDose(
-            for: medication,
+        let didRecord = (try? await logScheduledDose(
+            medicationID: medicationID,
             scheduledAt: scheduledAt,
             takenAt: .now,
-            logID: doseOccurrenceID(medicationID: medicationID, scheduledAt: scheduledAt)
-        )
-        let didRecord = (try? await store.recordIntake(recorded.log, decrementingStockBy: recorded.stockDecrement)) ?? false
+            using: store
+        )) ?? false
         guard didRecord else { return }
-        let plans = (try? await store.fetchPlans()) ?? []
-        await notificationService.refreshAllReminders(for: plans)
+        await notificationService.refreshAllReminders()
     }
 
-    /// Reschedules the reminder a few minutes out for the "Posponer" action.
-    private func snooze(medicationID: UUID) async {
+    /// Reschedules the reminder a few minutes out for the "Posponer" action. The snooze
+    /// carries the postponed dose's instant, so "Tomada" on it logs that same dose.
+    private func snooze(medicationID: UUID, scheduledAt: Date) async {
         guard let medication = try? await store.medication(id: medicationID) else { return }
-        await notificationService.scheduleSnooze(for: medication)
+        await notificationService.scheduleSnooze(for: medication, occurrence: scheduledAt)
     }
 }
 
@@ -88,7 +92,7 @@ extension NotificationCoordinator: UNUserNotificationCenterDelegate {
     ) async {
         let payload = DosePayload(userInfo: response.notification.request.content.userInfo)
         let outcome = doseResponse(actionIdentifier: response.actionIdentifier, medicationID: payload?.medicationID)
-        let scheduledAt = response.notification.date
-        await handle(outcome, scheduledAt: scheduledAt)
+        let deliveredAt = response.notification.date
+        await handle(outcome, payload: payload, deliveredAt: deliveredAt)
     }
 }

@@ -36,10 +36,9 @@ struct ScheduleReminderIntent: AppIntent {
             throw IntentError.medicationNotFound
         }
 
-        // Reprogram from the full set of plans, like the notification path does, so
-        // adding one time never cancels another medication's pending reminders.
-        let plans = try await store.fetchPlans()
-        await NotificationService().refreshAllReminders(for: plans)
+        // Reprogram every medication's reminders through the shared, serialized service
+        // (F11.S5), so adding one time never cancels another medication's reminders.
+        await NotificationService.shared.refreshAllReminders()
 
         let when = time.formatted(date: .omitted, time: .shortened)
         return .result(dialog: "Te recordaré tomar \(plan.medication.name) a las \(when).")

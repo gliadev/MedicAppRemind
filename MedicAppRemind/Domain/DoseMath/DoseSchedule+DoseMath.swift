@@ -13,7 +13,10 @@ extension DoseSchedule {
     /// - `.daily`: one dose per listed time of day (`times.count`).
     /// - `.weekdays`: the daily dose count averaged over the week
     ///   (`times.count × activeDays / 7`), so a Mon/Wed/Fri once-a-day plan is `3/7`.
-    /// - `.everyNHours(n)`: `24 / n` doses across the day, independent of `times`.
+    /// - `.everyNHours(n)`: the doses the pauta fires each day, `dailyDoseCount(every:)`,
+    ///   independent of `times`: `24 / n` for the intervals that divide 24, and the real
+    ///   count for a legacy one (5 h fires 5 times, not 4.8), so stock days and the refill
+    ///   date match the reminders (F11.S5, bug 8).
     ///
     /// Returns `0` for a schedule that never fires (no times, no active days, or a
     /// non-positive interval); callers read that as "no consumption".
@@ -24,8 +27,7 @@ extension DoseSchedule {
         case .weekdays(let days):
             return Double(times.count) * Double(days.count) / 7
         case .everyNHours(let hours):
-            guard hours > 0 else { return 0 }
-            return 24 / Double(hours)
+            return Double(Self.dailyDoseCount(every: hours))
         }
     }
 }

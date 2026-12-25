@@ -5,8 +5,8 @@
 //  F10.S1 — Converts a quick-add draft into values the medication editor can
 //  prefill. Defensive clamps only: an out-of-range value is dropped (the field
 //  stays empty), never silently corrected. Clinical validation is NOT
-//  duplicated here — the editor's save path (`Medication.validated()` /
-//  `DoseSchedule.validated()`) remains the single gate before persistence.
+//  duplicated here — the editor's save path (`Medication.validationErrors` /
+//  `DoseSchedule.validationErrors`) remains the single gate before persistence.
 //
 
 import Foundation
@@ -64,8 +64,9 @@ extension MedicationDraft {
 
 extension DraftSchedule {
     /// The drafted schedule in Domain terms, or `nil` when it could never fire
-    /// (no valid time for a per-day pauta, no weekday, an interval outside
-    /// 1...24 h) — the editor then simply requires a pauta, as it does today.
+    /// (no valid time for a per-day pauta, no weekday), or when its interval isn't one
+    /// the editor offers (4/6/8/12 h, D3 in F11.S5) — the editor then simply requires a
+    /// pauta and the patient picks it.
     func editorPrefill() -> DoseSchedulePrefill? {
         let times = (timesOfDay ?? [])
             .filter { (0...23).contains($0.hour) && (0...59).contains($0.minute) }
@@ -82,7 +83,7 @@ extension DraftSchedule {
             guard !times.isEmpty, !sorted.isEmpty else { return nil }
             return DoseSchedulePrefill(times: times, frequency: .weekdays(sorted))
         case .everyNHours(let hours):
-            guard (1...24).contains(hours) else { return nil }
+            guard DoseFrequency.intervalPresets.contains(hours) else { return nil }
             return DoseSchedulePrefill(times: times, frequency: .everyNHours(hours))
         }
     }

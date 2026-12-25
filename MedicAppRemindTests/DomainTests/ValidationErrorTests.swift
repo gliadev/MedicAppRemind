@@ -2,84 +2,86 @@
 //  ValidationErrorTests.swift
 //  MedicAppRemindTests
 //
-//  F1.S3 — Domain validation. Each test asserts the exact error case,
-//  never the broad `Error.self`.
+//  F1.S3 — Domain validation. F11.S9: the rules now return every failure at once
+//  (`validationErrors`), which is what the editor shows, so each case asserts the
+//  exact set — including several failures together.
 //
 
 import Testing
 import Foundation
 @testable import MedicAppRemind
 
+/// One medication validation case: the fields under test and the exact failures.
+private typealias MedicationCase = (name: String, stock: Double, pills: Double, expected: Set<ValidationError>)
+
 @Suite("ValidationError")
 struct ValidationErrorTests {
 
-    // MARK: - Medication.validated()
+    // MARK: - Medication.validationErrors
 
-    @Test("An empty name throws .emptyName")
-    func emptyNameThrows() {
-        #expect(throws: ValidationError.emptyName) {
-            try makeMedication(name: "").validated()
-        }
+    @Test(
+        "A medication reports exactly the rules its fields break",
+        arguments: [
+            (name: "", stock: 30, pills: 1, expected: [.emptyName]),
+            (name: "   ", stock: 30, pills: 1, expected: [.emptyName]),
+            (name: "Ibuprofeno", stock: -1, pills: 1, expected: [.negativeStock]),
+            (name: "Ibuprofeno", stock: .nan, pills: 1, expected: [.negativeStock]),
+            (name: "Ibuprofeno", stock: 30, pills: 0, expected: [.nonPositivePillsPerDose]),
+            (name: "Ibuprofeno", stock: 30, pills: -2, expected: [.nonPositivePillsPerDose]),
+            (name: "Ibuprofeno", stock: 30, pills: .nan, expected: [.nonPositivePillsPerDose]),
+            (name: " ", stock: -1, pills: 0, expected: [.emptyName, .negativeStock, .nonPositivePillsPerDose]),
+        ] as [MedicationCase]
+    )
+    fileprivate func medicationBreaksExactRules(_ testCase: MedicationCase) {
+        let medication = makeMedication(
+            name: testCase.name,
+            pillsPerDose: testCase.pills,
+            currentStock: testCase.stock
+        )
+        #expect(medication.validationErrors == testCase.expected)
     }
 
-    @Test("A whitespace-only name throws .emptyName")
-    func whitespaceOnlyNameThrows() {
-        #expect(throws: ValidationError.emptyName) {
-            try makeMedication(name: "   ").validated()
-        }
+    @Test("A valid medication, with zero stock as the boundary, reports nothing")
+    func validMedicationReportsNothing() {
+        #expect(makeMedication(pillsPerDose: 0.5, currentStock: 0).validationErrors.isEmpty)
     }
 
-    @Test("Negative stock throws .negativeStock")
-    func negativeStockThrows() {
-        #expect(throws: ValidationError.negativeStock) {
-            try makeMedication(currentStock: -1).validated()
-        }
+    // MARK: - DoseSchedule.validationErrors
+
+    @Test("A schedule that never fires reports .emptySchedule")
+    func emptyScheduleReportsEmpty() {
+        #expect(makeSchedule(.daily, times: []).validationErrors == [.emptySchedule])
     }
 
-    @Test("Zero pills per dose throws .nonPositivePillsPerDose")
-    func zeroPillsPerDoseThrows() {
-        #expect(throws: ValidationError.nonPositivePillsPerDose) {
-            try makeMedication(pillsPerDose: 0).validated()
-        }
+    @Test("A zero-hour interval never fires and reports .emptySchedule")
+    func zeroIntervalReportsEmpty() {
+        #expect(makeSchedule(.everyNHours(0), times: []).validationErrors == [.emptySchedule])
     }
 
-    @Test("Negative pills per dose throws .nonPositivePillsPerDose")
-    func negativePillsPerDoseThrows() {
-        #expect(throws: ValidationError.nonPositivePillsPerDose) {
-            try makeMedication(pillsPerDose: -2).validated()
-        }
+    @Test("A schedule with a dose time reports nothing")
+    func nonEmptyScheduleReportsNothing() {
+        #expect(makeSchedule(.daily, times: [DateComponents(hour: 9)]).validationErrors.isEmpty)
     }
 
-    @Test("A valid medication does not throw")
-    func validMedicationDoesNotThrow() {
-        #expect(throws: Never.self) {
-            try makeMedication().validated()
-        }
+    /// F11.S5 (D3) — Doses evenly spaced and at the same times every day: only intervals
+    /// that divide 24 are valid.
+    @Test("An interval that doesn't divide 24 reports .unsupportedInterval", arguments: [5, 7, 9, 10, 36])
+    func intervalNotDividingTheDayIsUnsupported(hours: Int) {
+        #expect(makeSchedule(.everyNHours(hours)).validationErrors == [.unsupportedInterval])
     }
 
-    // MARK: - DoseSchedule.validated()
-
-    @Test("A schedule that never fires throws .emptySchedule")
-    func emptyScheduleThrows() {
-        #expect(throws: ValidationError.emptySchedule) {
-            try makeSchedule(.daily, times: []).validated()
-        }
-    }
-
-    @Test("A schedule with a dose time does not throw")
-    func nonEmptyScheduleDoesNotThrow() {
-        #expect(throws: Never.self) {
-            try makeSchedule(.daily, times: [DateComponents(hour: 9)]).validated()
-        }
+    @Test("An interval that divides 24 reports nothing", arguments: [1, 2, 3, 4, 6, 8, 12, 24])
+    func intervalDividingTheDayIsValid(hours: Int) {
+        #expect(makeSchedule(.everyNHours(hours)).validationErrors.isEmpty)
     }
 
     // MARK: - Localized descriptions
 
-    @Test("Every error case has a non-empty localized description")
-    func everyCaseHasLocalizedDescription() {
-        let cases: [ValidationError] = [.emptyName, .negativeStock, .nonPositivePillsPerDose, .emptySchedule]
-        for error in cases {
-            #expect(error.errorDescription?.isEmpty == false)
-        }
+    @Test("Every error case has its own non-empty localized description")
+    func everyCaseHasDistinctLocalizedDescription() throws {
+        let cases: [ValidationError] = [.emptyName, .negativeStock, .nonPositivePillsPerDose, .emptySchedule, .unsupportedInterval]
+        let descriptions = try cases.map { try #require($0.errorDescription) }
+        #expect(descriptions.allSatisfy { $0.isEmpty == false })
+        #expect(Set(descriptions).count == cases.count, "Two cases share a message")
     }
 }

@@ -11,10 +11,12 @@
 //
 
 import SwiftUI
+import OSLog
 
 struct MedicationEditorView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.medicationStore) private var store
+    @Environment(\.calendarSync) private var calendarSync
 
     // MARK: - Form state
 
@@ -46,16 +48,26 @@ struct MedicationEditorView: View {
     // code — manual entry never surfaces these.
     @State private var expiryDate: Date?
     @State private var nationalCode: String?
-    @State private var stockAddedMessage: String?
+    /// The serial of the box that prefilled this editor, recorded on save so rescanning
+    /// that same box later doesn't add its stock again (F11.S10, bug 2).
+    @State private var scannedSerial: String?
+    @State private var scanNotice: ScanNotice?
 
     // MARK: - Validation + save
 
     @State private var validationErrors: Set<ValidationError> = []
     @State private var isSaving = false
+    /// Why the calendar couldn't follow a save that did go through (F11.S10, D4).
+    @State private var calendarFailureReason: String?
 
     // MARK: - Accessibility focus
 
     @AccessibilityFocusState private var focusedField: EditorField?
+    /// Keyboard focus for the numeric fields, so the toolbar "Listo" button can dismiss the
+    /// decimal pad (which has no return key) — F11.S4.
+    @FocusState private var keyboardFocus: EditorField?
+
+    private static let logger = Logger(subsystem: "dev.gliadev.MedicAppRemind", category: "Editor")
 
     // MARK: - Source data
 
@@ -107,9 +119,14 @@ struct MedicationEditorView: View {
             }
             .navigationTitle(isNew ? "Nuevo medicamento" : "Editar medicamento")
             .navigationBarTitleDisplayMode(.inline)
+            .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancelar") { dismiss() }
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Listo") { keyboardFocus = nil }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Guardar") { Task { await save() } }
@@ -128,12 +145,24 @@ struct MedicationEditorView: View {
                 DescribeMedicationSheet(onResult: applyDescription)
             }
             .alert(
-                "Stock actualizado",
-                isPresented: Binding(get: { stockAddedMessage != nil }, set: { if !$0 { stockAddedMessage = nil } })
-            ) {
+                Text(scanNotice?.title ?? ""),
+                isPresented: Binding(get: { scanNotice != nil }, set: { if !$0 { scanNotice = nil } }),
+                presenting: scanNotice
+            ) { notice in
+                Button("Aceptar") {
+                    if notice.closesEditor { dismiss() }
+                }
+            } message: { notice in
+                Text(notice.message)
+            }
+            .alert(
+                "Calendario sin actualizar",
+                isPresented: Binding(get: { calendarFailureReason != nil }, set: { if !$0 { calendarFailureReason = nil } }),
+                presenting: calendarFailureReason
+            ) { _ in
                 Button("Aceptar") { dismiss() }
-            } message: {
-                Text(stockAddedMessage ?? "")
+            } message: { reason in
+                Text("Se ha guardado, pero el calendario no se ha podido actualizar. \(reason)")
             }
         }
     }
@@ -141,23 +170,39 @@ struct MedicationEditorView: View {
     /// Applies the confirmation sheet's outcome (FX.S5). `.prefill` only fills the open
     /// editor's fields — nothing is written until the user taps "Guardar" — leaving
     /// anything the scan didn't carry untouched so nothing already typed is lost.
-    /// `.stockAdded` means the box already matched a *different*, already-saved
-    /// medication and its stock was updated directly: this editor closes rather than
-    /// risk creating a duplicate record for the same product.
+    /// The other outcomes mean the box matched an already-saved medication: after
+    /// adding its stock (or finding the box already counted) this editor closes rather
+    /// than risk a duplicate record for the same product; if the stock couldn't be
+    /// added it stays open so the user can scan again (F11.S10, D2).
     private func applyScan(_ outcome: ScanOutcome) {
         switch outcome {
-        case .prefill(let name, let dosis, let expiryDate, let units, let nationalCode):
+        case .prefill(let name, let dosis, let expiryDate, let units, let nationalCode, let serial):
             if !name.isEmpty { self.name = name }
             if let dosis, !dosis.isEmpty { self.doseLabel = dosis }
             if let expiryDate { self.expiryDate = expiryDate }
             if let units { self.currentStockText = Double(units).formatted(.number.precision(.fractionLength(0...2))) }
             self.nationalCode = nationalCode
+            // The serial belongs to the box scanned last, even when it has none.
+            self.scannedSerial = serial
         case .stockAdded(let medicationName, let units):
-            if let units {
-                stockAddedMessage = String(localized: "Se han sumado \(units) unidades al stock de \(medicationName).")
+            let message = if let units {
+                String(localized: "Se han sumado \(units) unidades al stock de \(medicationName).")
             } else {
-                stockAddedMessage = String(localized: "Se ha sumado esta caja al stock de \(medicationName).")
+                String(localized: "Se ha sumado esta caja al stock de \(medicationName).")
             }
+            scanNotice = ScanNotice(title: String(localized: "Stock actualizado"), message: message, closesEditor: outcome.closesEditor)
+        case .boxAlreadyCounted(let medicationName):
+            scanNotice = ScanNotice(
+                title: String(localized: "Stock sin cambios"),
+                message: String(localized: "Esta caja ya estaba sumada al stock de \(medicationName)."),
+                closesEditor: outcome.closesEditor
+            )
+        case .stockNotAdded:
+            scanNotice = ScanNotice(
+                title: String(localized: "No se ha sumado el stock"),
+                message: String(localized: "No se ha podido guardar la caja. Vuelve a escanearla."),
+                closesEditor: outcome.closesEditor
+            )
         }
     }
 
@@ -255,6 +300,7 @@ struct MedicationEditorView: View {
                 LabeledContent("Pastillas por toma") {
                     TextField("1", text: $pillsPerDoseText)
                         .keyboardType(.decimalPad)
+                        .focused($keyboardFocus, equals: .pillsPerDose)
                         .multilineTextAlignment(.trailing)
                         .frame(minWidth: 60)
                         .accessibilityLabel("Pastillas por toma")
@@ -269,6 +315,7 @@ struct MedicationEditorView: View {
                 LabeledContent("Stock actual") {
                     TextField("0", text: $currentStockText)
                         .keyboardType(.decimalPad)
+                        .focused($keyboardFocus, equals: .stock)
                         .multilineTextAlignment(.trailing)
                         .frame(minWidth: 60)
                         .accessibilityLabel("Stock actual en pastillas")
@@ -322,6 +369,9 @@ struct MedicationEditorView: View {
 
             if validationErrors.contains(.emptySchedule) {
                 validationText(for: .emptySchedule)
+                    .accessibilityFocused($focusedField, equals: .schedule)
+            } else if validationErrors.contains(.unsupportedInterval) {
+                validationText(for: .unsupportedInterval)
                     .accessibilityFocused($focusedField, equals: .schedule)
             }
 
@@ -425,6 +475,9 @@ struct MedicationEditorView: View {
             }
             .foregroundStyle(.secondary)
             .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
             .accessibilityLabel("Quitar hora \(label)")
         }
     }
@@ -546,15 +599,6 @@ struct MedicationEditorView: View {
         return calendar.date(from: merged) ?? base
     }
 
-    private func collectValidationErrors(medication: Medication, schedule: DoseSchedule) -> Set<ValidationError> {
-        var errors: Set<ValidationError> = []
-        if !medication.name.contains(where: { !$0.isWhitespace }) { errors.insert(.emptyName) }
-        if medication.currentStock < 0                             { errors.insert(.negativeStock) }
-        if medication.pillsPerDose <= 0                           { errors.insert(.nonPositivePillsPerDose) }
-        do { try schedule.validated() } catch let e as ValidationError { errors.insert(e) } catch { }
-        return errors
-    }
-
     // MARK: - Save
 
     private func save() async {
@@ -590,7 +634,8 @@ struct MedicationEditorView: View {
             endDate: existingSchedule?.endDate
         )
 
-        let errors = collectValidationErrors(medication: medication, schedule: schedule)
+        // The rules live in Domain; the editor only shows every failure at once.
+        let errors = medication.validationErrors.union(schedule.validationErrors)
         guard errors.isEmpty else {
             validationErrors = errors
             focusedField = EditorField.firstInvalidField(for: errors)
@@ -600,17 +645,47 @@ struct MedicationEditorView: View {
         isSaving = true
         defer { isSaving = false }
         do {
-            try await store.upsert(medication, schedule: schedule)
-            // Schedule/stock may have changed → reprogram reminders (same pattern as
-            // RootView bootstrap and ScheduleReminderIntent). refreshAllReminders is
-            // idempotent: it clears all pending requests and recomputes from scratch.
-            let plans = (try? await store.fetchPlans()) ?? []
-            await NotificationService().refreshAllReminders(for: plans)
+            try await store.upsert(medication, schedule: schedule, recordingScannedSerial: scannedSerial)
+            // Schedule/stock may have changed → reprogram reminders through the shared,
+            // serialized service (F11.S5). It reads the plans itself and touches nothing
+            // if that read fails.
+            await NotificationService.shared.refreshAllReminders()
+            // A mirrored medication's events are rebuilt with the new schedule, name and
+            // dose (F11.S10, bug 4); one that isn't mirrored is a no-op that writes
+            // nothing. If the calendar can't follow, the save still stands, but the user
+            // is told: a calendar with old times is a clinical risk (D4).
+            if let reason = await syncCalendar(medicationID: medication.id) {
+                calendarFailureReason = reason
+                return
+            }
             dismiss()
         } catch {
             // Store-level error; validation path is covered above.
         }
     }
+
+    /// Rebuilds the medication's calendar events after a save. Returns why it failed,
+    /// or `nil` when it worked, wasn't needed or no calendar service is wired.
+    private func syncCalendar(medicationID: UUID) async -> String? {
+        guard let calendarSync else { return nil }
+        do {
+            try await calendarSync.apply(.scheduleChanged, to: medicationID)
+            return nil
+        } catch {
+            Self.logger.error("Calendar update after save failed: \(error.localizedDescription, privacy: .public)")
+            return (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+}
+
+// MARK: - Scan notice
+
+/// What the editor tells the user after the scanner wrote to an existing medication,
+/// and whether accepting it closes the editor (F11.S10, D2).
+private struct ScanNotice {
+    var title: String
+    var message: String
+    var closesEditor: Bool
 }
 
 // MARK: - Preview

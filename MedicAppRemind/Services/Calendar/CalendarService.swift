@@ -4,7 +4,7 @@
 //
 //  F4.S1 — The effect: writes the patient's doses and refill date to the system calendar.
 //  The decisions (frequency → recurrence, schedule → event seeds) are pure and unit-tested
-//  in DoseFrequency.recurrence / DoseSchedule.calendarEventSeeds; this layer only performs
+//  in DoseFrequency.recurrence / DoseSchedule.calendarSeriesPlan; this layer only performs
 //  the EventKit side effects. Integration is optional and degradable: every entry point
 //  throws CalendarError rather than crashing when access is missing.
 //
@@ -32,25 +32,22 @@ actor CalendarService {
         try await eventStore.requestFullAccessToEvents()
     }
 
-    /// Creates one recurring event per dose anchor across the next `days` and returns their
-    /// `eventIdentifier`s so they can be removed later (the dedup/cleanup key for F4.S2).
+    /// Creates one recurring event per time of day across the next `days` (or until the
+    /// pauta's last day, F11.S10) and returns their `eventIdentifier`s so they can be
+    /// removed later (the dedup/cleanup key for F4.S2).
     ///
     /// Throws `.accessDenied` without full access and `.saveFailed` if a save fails. Returns
-    /// `[]` for a schedule that never recurs.
+    /// `[]` for a schedule that never recurs or has nothing left to remind.
     func addDoseEvents(for medication: Medication, schedule: DoseSchedule, days: Int) async throws -> [String] {
         try ensureFullAccess()
-        guard let recurrence = schedule.frequency.recurrence else { return [] }
-
         let calendar = Calendar.current
-        let referenceStart = max(.now, schedule.startDate)
-        let until = calendar.date(byAdding: .day, value: days, to: referenceStart)
-        let rule = recurrence.ekRecurrenceRule(until: until)
+        guard let recurrence = schedule.frequency.recurrence,
+              let plan = schedule.calendarSeriesPlan(after: .now, windowDays: days, calendar: calendar)
+        else { return [] }
+        let rule = recurrence.ekRecurrenceRule(until: plan.until)
 
         var identifiers: [String] = []
-        for seed in schedule.calendarEventSeeds(calendar: calendar) {
-            guard let start = calendar.nextDate(after: referenceStart, matching: seed, matchingPolicy: .nextTime) else {
-                continue
-            }
+        for start in plan.firstOccurrences {
             let event = makeEvent(title: doseTitle(for: medication), start: start, calendar: calendar)
             event.recurrenceRules = [rule]
             do {

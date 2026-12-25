@@ -71,7 +71,8 @@ struct ScheduleKindTests {
     @Test("Frequency survives a state round-trip", arguments: [
         DoseFrequency.daily,
         DoseFrequency.weekdays([.monday, .wednesday, .friday]),
-        DoseFrequency.everyNHours(8)
+        // 12, not 8: 8 is `defaultIntervalHours`, which would hide a lost interval.
+        DoseFrequency.everyNHours(12)
     ])
     func roundTripThroughFormState(_ original: DoseFrequency) {
         let kind = ScheduleKind(original)
@@ -93,20 +94,18 @@ struct ScheduleKindTests {
             startDate: .now,
             endDate: nil
         )
-        #expect(throws: ValidationError.emptySchedule) {
-            try schedule.validated()
-        }
+        #expect(schedule.validationErrors == [.emptySchedule])
     }
 
     @Test("An interval pauta needs no times to be valid")
-    func intervalNeedsNoTimes() throws {
+    func intervalNeedsNoTimes() {
         let schedule = DoseSchedule(
             times: [],
             frequency: DoseFrequency(kind: .everyNHours, weekdays: [], intervalHours: 8),
             startDate: .now,
             endDate: nil
         )
-        let validated = try schedule.validated()
-        #expect(validated.dosesPerDay == 3)
+        #expect(schedule.validationErrors.isEmpty)
+        #expect(schedule.dosesPerDay == 3)
     }
 }

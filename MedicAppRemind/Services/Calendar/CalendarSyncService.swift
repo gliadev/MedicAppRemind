@@ -37,6 +37,10 @@ struct CalendarSyncService {
     func apply(_ intent: CalendarSyncIntent, to medicationID: UUID) async throws -> [String] {
         let stored = try await store.calendarEventIDs(medicationID: medicationID)
         let plan = intent.reconcile(against: stored)
+        // F11.S10: the editor emits `.scheduleChanged` on every save; for a medication
+        // that isn't mirrored that's a no-op, and it must not write (nor sync via
+        // CloudKit) anything.
+        guard !plan.changesNothing else { return stored }
 
         if plan.createsEvents {
             guard try await calendarService.requestAccess() else { throw CalendarError.accessDenied }

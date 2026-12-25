@@ -53,8 +53,16 @@ struct DescribeSheetStateTests {
     @Test("Un resultado tardío tras cancelar se ignora (no resucita el sheet)")
     func lateResultAfterCancelIgnored() {
         let cancelled = DescribeSheetState.loading.reduced(on: .cancelled)
-        #expect(cancelled.reduced(on: .parseSucceeded) == .idle)
+        // Applied from .loading, a failure would show .failed: staying .idle proves
+        // it was ignored. (A late success cannot be told apart here — applied or
+        // ignored, both end in .idle — so the next test covers that rule.)
         #expect(cancelled.reduced(on: .parseFailed) == .idle)
+    }
+
+    @Test("Un éxito tardío sin carga en curso no cambia el estado")
+    func lateSuccessOutsideLoadingIgnored() {
+        // From .failed, an applied success would close to .idle; ignored, it stays.
+        #expect(DescribeSheetState.failed.reduced(on: .parseSucceeded) == .failed)
     }
 
     @Test("Interpretar durante la carga no re-dispara")

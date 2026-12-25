@@ -22,24 +22,25 @@ extension MedicationStoreActor {
         descriptor.fetchLimit = 1
         guard let model = try modelContext.fetch(descriptor).first else { return nil }
 
-        let scheduleModel: DoseScheduleModel
-        var schedule: DoseSchedule
-        if let existing = model.schedules?.first {
-            scheduleModel = existing
-            schedule = try existing.toDomain()
-        } else {
-            scheduleModel = DoseScheduleModel()
-            scheduleModel.medication = model
-            modelContext.insert(scheduleModel)
-            schedule = DoseSchedule(times: [], frequency: .daily, startDate: .now, endDate: nil)
-        }
+        try saveOrRollback {
+            let scheduleModel: DoseScheduleModel
+            var schedule: DoseSchedule
+            if let existing = model.schedules?.first {
+                scheduleModel = existing
+                schedule = try existing.toDomain()
+            } else {
+                scheduleModel = DoseScheduleModel()
+                scheduleModel.medication = model
+                modelContext.insert(scheduleModel)
+                schedule = DoseSchedule(times: [], frequency: .daily, startDate: .now, endDate: nil)
+            }
 
-        if !schedule.times.contains(time) {
-            schedule.times.append(time)
+            if !schedule.times.contains(time) {
+                schedule.times.append(time)
+            }
+            try scheduleModel.apply(schedule)
+            model.updatedAt = .now
         }
-        try scheduleModel.apply(schedule)
-        model.updatedAt = .now
-        try modelContext.save()
 
         let schedules = (model.schedules ?? []).compactMap { try? $0.toDomain() }
         return MedicationPlan(medication: model.toDomain(), schedules: schedules)

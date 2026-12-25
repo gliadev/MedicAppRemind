@@ -74,7 +74,10 @@ struct ScanConfirmationSheet: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityHint(model.doseNeedsUserInput ? "Este medicamento tiene varios principios activos; escribe la dosis en el editor" : "")
+        .accessibilityHint(
+            "Este medicamento tiene varios principios activos; escribe la dosis en el editor",
+            isEnabled: model.doseNeedsUserInput
+        )
     }
 
     @ViewBuilder
@@ -107,6 +110,20 @@ struct ScanConfirmationSheet: View {
                 Label("Esta caja ya la escaneaste", systemImage: "checkmark.seal.fill")
                     .foregroundStyle(.secondary)
                 Text("Ya está sumada al stock de \(medicationName).")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
+
+        case .cannotVerify:
+            // F11.S10 (D3): without knowing whether the medication is already saved,
+            // offering "Usar datos" could create a second record for the same box.
+            VStack(spacing: 8) {
+                Label("No se ha podido comprobar si ya tienes este medicamento", systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.secondary)
+                Text("Vuelve a escanear la caja. Si sigue fallando, introduce los datos a mano.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

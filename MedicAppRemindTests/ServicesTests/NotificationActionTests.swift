@@ -53,6 +53,24 @@ struct NotificationActionTests {
             == .snooze(medicationID: medID))
     }
 
+    // MARK: - Lock-screen authentication (F11.S5)
+
+    @Test("Tomada requires an unlocked device but still runs without opening the app")
+    func takenActionRequiresUnlock() {
+        // It writes the intake log and decrements stock: same policy as the App Intents.
+        let options = DoseAction.taken.notificationAction.options
+        #expect(options.contains(.authenticationRequired))
+        #expect(options.contains(.foreground) == false)
+    }
+
+    @Test("Posponer stays a one-tap action from the lock screen")
+    func snoozeActionNeedsNoUnlock() {
+        // It only reschedules a reminder; no clinical data is written.
+        let options = DoseAction.snooze.notificationAction.options
+        #expect(options.contains(.authenticationRequired) == false)
+        #expect(options.contains(.foreground) == false)
+    }
+
     @Test("Tapping the notification body opens the detail")
     func defaultActionOpensDetail() {
         #expect(doseResponse(actionIdentifier: UNNotificationDefaultActionIdentifier, medicationID: medID)
@@ -80,10 +98,12 @@ struct NotificationActionTests {
     @Test("The same occurrence always yields the same id")
     func occurrenceIDIsDeterministic() throws {
         let date = try isoDate("2026-06-09T09:00:00Z")
-        // Re-deriving for the same medication and instant must match — a UUID()
-        // implementation would fail this.
-        #expect(doseOccurrenceID(medicationID: medID, scheduledAt: date)
-            == doseOccurrenceID(medicationID: medID, scheduledAt: date))
+        // The id is stored as the intake log's id, so its formula is a stored format.
+        // Literal computed outside Swift: SHA-256 of
+        // "0BADF00D-0000-0000-0000-0000000000AB|4740016646700138496" (the medication id and
+        // the bit pattern of 802 688 400 s since 2001-01-01), first 16 bytes as a UUID.
+        let expected = try #require(UUID(uuidString: "5F91B51A-914A-9904-3391-E7BF053A7264"))
+        #expect(doseOccurrenceID(medicationID: medID, scheduledAt: date) == expected)
     }
 
     @Test("Different medications get different occurrence ids")

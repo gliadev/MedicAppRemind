@@ -56,13 +56,40 @@ struct SchemaIntegrityTests {
         #expect(try context.fetchCount(FetchDescriptor<IntakeLogModel>()) == 0)
     }
 
-    @Test("everyNHours(8) survives a round-trip through frequencyData")
-    func frequencyRoundTripsThroughData() throws {
+    /// F11.S9 — Writing keeps the format other devices (older app versions, via CloudKit)
+    /// still read.
+    @Test(
+        "Writing a frequency produces its fixed stored payload",
+        arguments: storedFrequencyFormats
+    )
+    func frequencyIsStoredInItsFixedFormat(_ testCase: (frequency: DoseFrequency, json: String)) throws {
         let scheduleModel = DoseScheduleModel()
-        try scheduleModel.apply(makeSchedule(.everyNHours(8)))
+        try scheduleModel.apply(makeSchedule(testCase.frequency, times: []))
 
         let frequencyData = try #require(scheduleModel.frequencyData)
-        #expect(!frequencyData.isEmpty)
-        #expect(try scheduleModel.toDomain().frequency == .everyNHours(8))
+        #expect(String(decoding: frequencyData, as: UTF8.self) == testCase.json)
+    }
+
+    /// F11.S9 — Records already on disk and in CloudKit hold these exact payloads. If a
+    /// payload stopped decoding, `fetchPlans`/Hoy would skip the schedule without a word.
+    @Test(
+        "A stored frequency payload decodes to its frequency",
+        arguments: storedFrequencyFormats
+    )
+    func storedFrequencyPayloadDecodes(_ testCase: (frequency: DoseFrequency, json: String)) throws {
+        let scheduleModel = DoseScheduleModel()
+        scheduleModel.frequencyData = Data(testCase.json.utf8)
+        scheduleModel.timesData = Data("[]".utf8)
+
+        #expect(try scheduleModel.toDomain().frequency == testCase.frequency)
     }
 }
+
+/// The stored JSON of each `DoseFrequency` shape (compiler-synthesized `Codable`,
+/// SE-0295: unlabeled associated values are keyed `_0`; weekdays are `Calendar`
+/// numbers, Monday = 2). Shared by the write and the read test so both pin one format.
+private let storedFrequencyFormats: [(frequency: DoseFrequency, json: String)] = [
+    (.daily, #"{"daily":{}}"#),
+    (.weekdays([.monday, .wednesday, .friday]), #"{"weekdays":{"_0":[2,4,6]}}"#),
+    (.everyNHours(8), #"{"everyNHours":{"_0":8}}"#),
+]

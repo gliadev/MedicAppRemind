@@ -11,8 +11,9 @@ import Foundation
 /// A medication the patient tracks: identity, presentation, dosing and stock.
 ///
 /// `Sendable` by construction — every stored property is itself `Sendable`,
-/// so the conformance is inferred and must not be restated.
-struct Medication: Codable, Equatable, Hashable, Identifiable {
+/// so the conformance is inferred and must not be restated. Not `Codable`: it is
+/// persisted field by field through `MedicationModel`, never encoded whole.
+struct Medication: Equatable, Hashable, Identifiable {
     var id: UUID
     var name: String
     var notes: String

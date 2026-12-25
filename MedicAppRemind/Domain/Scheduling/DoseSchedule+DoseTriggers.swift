@@ -7,6 +7,9 @@
 //  UNCalendarNotificationTriggers (the "effect"). No UserNotifications import:
 //  this stays pure and testable.
 //
+//  F11.S5 — Moved from Services/Notifications to Domain: Hoy, the planner and the dose
+//  math (`dosesPerDay`, bug 8) all read the day's doses from here.
+//
 
 import Foundation
 
@@ -48,17 +51,26 @@ extension DoseSchedule {
         DateComponents(hour: time.hour ?? 0, minute: time.minute ?? 0)
     }
 
+    /// How many doses an every-`hours` pauta fires in a day: `ceil(24 / hours)`, so the
+    /// whole day is covered. Exactly `24 / hours` for the intervals D3 accepts (those
+    /// that divide 24); a legacy 5 h pauta fires 5 times. `0` for a non-positive interval.
+    /// `dosesPerDay` counts the same number, so stock days match the reminders (bug 8).
+    static func dailyDoseCount(every hours: Int) -> Int {
+        guard hours > 0 else { return 0 }
+        return Int((24 / Double(hours)).rounded(.up))
+    }
+
     /// Tiles a 24-hour day from the start time of day in `hours`-hour steps.
     ///
-    /// Produces `ceil(24 / hours)` components so the whole day is covered even when the
-    /// interval does not divide 24; minutes past midnight wrap back into the day.
+    /// Produces `dailyDoseCount(every:)` components so the whole day is covered even when
+    /// the interval does not divide 24; minutes past midnight wrap back into the day.
     private func everyNHoursComponents(every hours: Int, calendar: Calendar) -> [DateComponents] {
         guard hours > 0 else { return [] }
         let start = calendar.dateComponents([.hour, .minute], from: startDate)
         let anchorMinutes = (start.hour ?? 0) * 60 + (start.minute ?? 0)
         let stepMinutes = hours * 60
         let minutesPerDay = 24 * 60
-        let count = Int((Double(minutesPerDay) / Double(stepMinutes)).rounded(.up))
+        let count = Self.dailyDoseCount(every: hours)
         return (0..<count).map { step in
             let minuteOfDay = (anchorMinutes + step * stepMinutes) % minutesPerDay
             return DateComponents(hour: minuteOfDay / 60, minute: minuteOfDay % 60)

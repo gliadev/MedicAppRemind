@@ -127,7 +127,13 @@ struct GS1ParserTests {
         #expect(GS1Parser.nationalCode(fromEAN13: "8470006819579") == "681957")
     }
 
-    @Test("Non-Spanish or malformed EAN-13 yields nil", arguments: ["5012345678900", "847000681957", "84700068195790", "8470O0681957X"])
+    @Test("Non-Spanish or malformed EAN-13 yields nil", arguments: [
+        "5012345678900",   // foreign prefix
+        "847000681957",    // 12 digits
+        "84700068195790",  // 14 digits
+        "8470O0681957X",   // letter inside the prefix
+        "8470006819A57",   // Spanish prefix and 13 characters, but a letter in the code
+    ])
     func nonSpanishEAN13IsNil(code: String) {
         #expect(GS1Parser.nationalCode(fromEAN13: code) == nil)
     }

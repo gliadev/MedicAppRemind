@@ -104,7 +104,7 @@ docs/screenshots/          # Capturas del README
 ## 🔒 Privacidad
 
 Privacidad por diseño: tus datos viven en tu dispositivo y en tu iCloud privado.
-Sin servidor propio, sin analítica, sin terceros. No se recopilan ni se venden datos.
+Sin servidor propio ni analítica. Solo el escáner consulta el registro público de medicamentos de la AEMPS (CIMA) con el código de la caja, sin enviar datos personales. No se recopilan ni se venden datos.
 
 > MediRemind no sustituye el consejo de un profesional sanitario.
 

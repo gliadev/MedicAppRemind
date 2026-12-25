@@ -4,18 +4,39 @@
 //
 //  F3.S1 — Local dose reminders (the "effect"). The planning is pure and tested
 //  (see DoseSchedule+DoseTriggers); this layer turns those components into repeating
-//  UNCalendarNotificationTriggers. The notification center is resolved per call rather
-//  than stored, since UNUserNotificationCenter is not Sendable.
+//  UNCalendarNotificationTriggers.
+//
+//  F11.S5 (risk 2) — One shared service, and a fail-safe refresh: it reads the plans
+//  itself and touches nothing when that read fails; it never clears everything, so a
+//  pending snooze survives; a request iOS rejects is logged and keeps its previous
+//  version; and refreshes run one after the other. The center sits behind
+//  `NotificationScheduling`, so tests use a fake.
 //
 
 import Foundation
+import OSLog
 import UserNotifications
 
 /// Schedules and cancels local notifications for medication doses.
 ///
 /// An `actor` so reminder bookkeeping is serialized off the main thread; UI presentation
-/// (F3.S3 delegate) is the only part that needs the main actor.
+/// (F3.S3 delegate) is the only part that needs the main actor. The app uses `shared`,
+/// so the launch, the editor, the notification and Siri all refresh through one queue.
 actor NotificationService {
+    /// Reads every medication with its schedules: the refresh's input.
+    typealias PlanSource = @Sendable () async throws -> [MedicationPlan]
+
+    private static let logger = Logger(subsystem: "dev.gliadev.MedicAppRemind", category: "Reminders")
+
+    private let center: any NotificationScheduling
+    private let planSource: PlanSource
+    /// The last refresh started; the next one waits for it.
+    private var latestRefresh: Task<Void, Never>?
+
+    init(center: any NotificationScheduling = SystemNotificationCenter(), planSource: @escaping PlanSource) {
+        self.center = center
+        self.planSource = planSource
+    }
 
     /// Requests permission for alerts, sound and badge. Returns `false` if denied or on
     /// error, so callers can degrade gracefully rather than assume reminders will fire.
@@ -25,112 +46,70 @@ actor NotificationService {
         return granted ?? false
     }
 
-    /// Replaces this medication's dose reminders with one repeating trigger per planned
-    /// component. Cancels first so re-scheduling never duplicates.
-    func scheduleDoseReminders(for medication: Medication, schedule: DoseSchedule) async {
-        await cancelReminders(for: medication.id)
-        let center = UNUserNotificationCenter.current()
-        for component in schedule.doseTriggerComponents() {
-            let content = makeContent(for: .dose, medication: medication)
-            let trigger = UNCalendarNotificationTrigger(dateMatching: component, repeats: true)
-            let request = UNNotificationRequest(
-                identifier: medication.doseIdentifier(for: component),
-                content: content,
-                trigger: trigger
-            )
-            try? await center.add(request)
-        }
-    }
-
-    /// Removes every pending reminder belonging to the medication, matched by its
-    /// deterministic identifier prefix.
-    func cancelReminders(for medicationID: UUID) async {
-        let prefix = Medication.doseIdentifierPrefix(for: medicationID)
-        let center = UNUserNotificationCenter.current()
-        let identifiers = await center.pendingNotificationRequests()
-            .map(\.identifier)
-            .filter { $0.hasPrefix(prefix) }
-        center.removePendingNotificationRequests(withIdentifiers: identifiers)
-    }
-
-    /// Replaces this medication's low-stock alert with a one-shot reminder on the day its
-    /// remaining supply crosses the threshold (today if already below it). Cancels first so
-    /// re-scheduling never duplicates; a no-op when the consumption rate is undefined.
+    /// Recomputes and reprograms every medication's reminders — dose, low-stock and
+    /// expiry — honoring the 64 pending limit. The single scheduling entry point: called
+    /// on app launch and after each write that moves a date (intake, edit, scan).
+    ///
+    /// Fail-safe (F11.S5):
+    /// - It reads the plans itself; if that read fails, no reminder is touched.
+    /// - Only requests the new plan no longer contains are removed, and a pending snooze
+    ///   of an existing medication is kept (it takes one slot of the budget).
+    /// - A request iOS rejects is logged and keeps its previous version; the rest are
+    ///   still scheduled.
+    /// - Refreshes are serialized: one that starts while another runs waits for it. The
+    ///   actor alone doesn't guarantee that, since each `await` lets another call in.
     ///
     /// - Parameter referenceDate: "now"; injectable for tests.
-    func scheduleLowStockAlert(
-        for medication: Medication,
-        schedule: DoseSchedule,
-        from referenceDate: Date = .now,
-        calendar: Calendar = .current
-    ) async {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [medication.lowStockIdentifier])
-        guard let alertDate = medication.lowStockAlertDate(from: referenceDate, for: schedule, calendar: calendar) else {
+    func refreshAllReminders(from referenceDate: Date = .now, calendar: Calendar = .current) async {
+        let previous = latestRefresh
+        let refresh = Task {
+            await previous?.value
+            await performRefresh(from: referenceDate, calendar: calendar)
+        }
+        latestRefresh = refresh
+        await refresh.value
+    }
+
+    /// One refresh, run only after the previous one has finished.
+    private func performRefresh(from referenceDate: Date, calendar: Calendar) async {
+        let plans: [MedicationPlan]
+        do {
+            plans = try await planSource()
+        } catch {
+            Self.logger.error("Reminder refresh skipped, the plans could not be read: \(String(describing: error), privacy: .public)")
             return
         }
-        let component = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: alertDate)
-        let trigger = UNCalendarNotificationTrigger(dateMatching: component, repeats: false)
-        let request = UNNotificationRequest(
-            identifier: medication.lowStockIdentifier,
-            content: makeContent(for: .lowStock, medication: medication),
-            trigger: trigger
-        )
-        try? await center.add(request)
-    }
-
-    /// Replaces this medication's expiry alerts with one-shot reminders on the days its
-    /// stock approaches and reaches expiry (today if already inside the window). Cancels
-    /// every pending expiry request for the medication first so re-scheduling never
-    /// duplicates; a no-op when no expiry is known.
-    ///
-    /// - Parameter referenceDate: "now"; injectable for tests.
-    func scheduleExpiryAlert(
-        for medication: Medication,
-        from referenceDate: Date = .now,
-        calendar: Calendar = .current
-    ) async {
-        let center = UNUserNotificationCenter.current()
-        let prefix = medication.expiryIdentifierPrefix
-        let pending = await center.pendingNotificationRequests()
-            .map(\.identifier)
-            .filter { $0.hasPrefix(prefix) }
-        center.removePendingNotificationRequests(withIdentifiers: pending)
-        for alert in medication.expiryAlerts(from: referenceDate, calendar: calendar) {
-            let component = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: alert.date)
-            let trigger = UNCalendarNotificationTrigger(dateMatching: component, repeats: false)
-            let request = UNNotificationRequest(
-                identifier: medication.expiryIdentifier(for: alert.kind),
-                content: makeContent(for: .expiry, medication: medication),
-                trigger: trigger
-            )
-            try? await center.add(request)
-        }
-    }
-
-    /// Recomputes and reprograms every medication's reminders, honoring the 64 pending
-    /// limit. Called on app launch and after each intake (stock changed → refill date
-    /// moved). Clears all pending requests first, so it is idempotent.
-    ///
-    /// - Parameter referenceDate: "now"; injectable for tests.
-    func refreshAllReminders(
-        for plans: [MedicationPlan],
-        from referenceDate: Date = .now,
-        calendar: Calendar = .current
-    ) async {
-        let reminders = plannedReminders(for: plans, from: referenceDate, calendar: calendar)
         let medicationsByID = Dictionary(plans.map { ($0.medication.id, $0.medication) }) { first, _ in first }
-        let center = UNUserNotificationCenter.current()
-        center.removeAllPendingNotificationRequests()
+        let snoozeIdentifiers = Set(plans.map(\.medication.snoozeIdentifier))
+
+        let pending = await center.pendingIdentifiers()
+        let keptSnoozes = pending.filter { snoozeIdentifiers.contains($0) }
+        let reminders = plannedReminders(
+            for: plans,
+            from: referenceDate,
+            calendar: calendar,
+            limit: max(0, PlannedReminder.maxPending - keptSnoozes.count)
+        )
+        let kept = Set(reminders.map(\.identifier)).union(keptSnoozes)
+        let obsolete = pending.filter { !kept.contains($0) }
+        if !obsolete.isEmpty {
+            await center.removePending(withIdentifiers: obsolete)
+        }
+
         for reminder in reminders {
             guard let medication = medicationsByID[reminder.medicationID] else { continue }
-            let trigger = UNCalendarNotificationTrigger(dateMatching: reminder.component, repeats: reminder.repeats)
-            let request = UNNotificationRequest(
+            let notification = PendingNotification(
                 identifier: reminder.identifier,
-                content: makeContent(for: reminder.kind, medication: medication),
-                trigger: trigger
+                kind: reminder.kind,
+                medication: medication,
+                occurrence: reminder.occurrence,
+                trigger: .calendar(reminder.component, repeats: reminder.repeats)
             )
-            try? await center.add(request)
+            do {
+                try await center.add(notification)
+            } catch {
+                Self.logger.error("Reminder \(reminder.identifier, privacy: .public) could not be scheduled: \(String(describing: error), privacy: .public)")
+            }
         }
     }
 
@@ -144,55 +123,84 @@ actor NotificationService {
     /// Schedules a one-shot reminder `DoseAction.snoozeInterval` from now for the
     /// "Posponer" action. Replaces any pending snooze for the same medication so
     /// repeated postponing never stacks.
-    func scheduleSnooze(for medication: Medication) async {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [medication.snoozeIdentifier])
-        let seconds = Double(DoseAction.snoozeInterval.components.seconds)
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, seconds), repeats: false)
-        let request = UNNotificationRequest(
+    ///
+    /// - Parameter occurrence: the scheduled instant of the postponed dose. The snooze
+    ///   carries it, so "Tomada" on the snooze logs that dose and not a new one (F11.S5).
+    func scheduleSnooze(for medication: Medication, occurrence: Date) async {
+        await center.removePending(withIdentifiers: [medication.snoozeIdentifier])
+        let notification = PendingNotification(
             identifier: medication.snoozeIdentifier,
-            content: makeContent(for: .dose, medication: medication),
-            trigger: trigger
+            kind: .dose,
+            medication: medication,
+            occurrence: .instant(occurrence),
+            trigger: .after(Double(DoseAction.snoozeInterval.components.seconds))
         )
-        try? await center.add(request)
+        do {
+            try await center.add(notification)
+        } catch {
+            Self.logger.error("Snooze \(notification.identifier, privacy: .public) could not be scheduled: \(String(describing: error), privacy: .public)")
+        }
     }
 
-    /// Builds localized notification content for a reminder kind, carrying the
-    /// `medicationID` in `userInfo` for the F3.S3 deep-link and tagging dose
-    /// reminders with the actionable category.
+    /// The localized content of a reminder: title, body, sound, the `medicationID` in
+    /// `userInfo` for the F3.S3 deep-link, and the actionable category on dose reminders.
+    /// A dose reminder's `occurrence` also goes into `userInfo` (F11.S5), so the response
+    /// identifies the dose and not just the medication.
     ///
-    /// The body is intentionally generic — medication names are clinical data and
-    /// must not appear on the lock screen. The deep-link in `userInfo` routes the
+    /// Title and body are intentionally generic — medication names and doses are clinical
+    /// data and must not appear on the lock screen. The deep-link in `userInfo` routes the
     /// user to the full detail once the device is unlocked.
-    private func makeContent(for kind: PlannedReminder.Kind, medication: Medication) -> UNMutableNotificationContent {
+    ///
+    /// `static nonisolated` and pure, so tests assert the real content (and the privacy
+    /// guarantee) without the actor or `UNUserNotificationCenter`. `locale` pins the
+    /// language in tests; production follows the user's locale.
+    static nonisolated func notificationContent(
+        for kind: PlannedReminder.Kind,
+        medication: Medication,
+        occurrence: DoseOccurrenceReference? = nil,
+        locale: Locale = .current
+    ) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         switch kind {
         case .dose:
-            content.title = String(localized: "Hora de tu medicación")
-            content.body = Self.notificationBody(for: .dose)
+            content.title = localized("Hora de tu medicación", locale: locale)
+            content.body = localized("Tienes una toma pendiente.", locale: locale)
             content.categoryIdentifier = UNNotificationCategory.doseIdentifier
         case .lowStock:
-            content.title = String(localized: "Stock bajo")
-            content.body = Self.notificationBody(for: .lowStock)
+            content.title = localized("Stock bajo", locale: locale)
+            content.body = localized("Recarga tu medicación pronto.", locale: locale)
         case .expiry:
-            content.title = String(localized: "Medicación por caducar")
-            content.body = Self.notificationBody(for: .expiry)
+            content.title = localized("Medicación por caducar", locale: locale)
+            content.body = localized("Revisa la caducidad de tu medicación.", locale: locale)
         }
         content.sound = .default
-        content.userInfo = DosePayload(medicationID: medication.id).userInfo
+        content.userInfo = DosePayload(medicationID: medication.id, occurrence: occurrence).userInfo
         return content
     }
 
-    /// Returns the notification body for a given reminder kind.
-    ///
-    /// Extracted as `static nonisolated` so tests can assert the privacy guarantee
-    /// (no PHI on the lock screen) without instantiating the actor or mocking
-    /// `UNUserNotificationCenter`.
-    static nonisolated func notificationBody(for kind: PlannedReminder.Kind) -> String {
-        switch kind {
-        case .dose: String(localized: "Tienes una toma pendiente.")
-        case .lowStock: String(localized: "Recarga tu medicación pronto.")
-        case .expiry: String(localized: "Revisa la caducidad de tu medicación.")
-        }
+    /// Looks a catalog string up in `locale`, the same way the other pure text helpers do.
+    private static nonisolated func localized(_ resource: LocalizedStringResource, locale: Locale) -> String {
+        var resource = resource
+        resource.locale = locale
+        return String(localized: resource)
     }
+}
+
+/// Why the shared refresh couldn't read the plans.
+enum ReminderRefreshError: Error {
+    /// The app's store couldn't be opened.
+    case storeUnavailable
+}
+
+extension NotificationService {
+    /// The app's single reminder service, shared by the launch, the editor, the
+    /// notification response and the App Intents, so their refreshes queue up instead
+    /// of overlapping. Each refresh reads through a fresh store actor (a fresh context),
+    /// so it sees exactly what has been saved, whichever actor saved it.
+    static let shared = NotificationService(planSource: {
+        guard let container = PersistenceController.shared?.container else {
+            throw ReminderRefreshError.storeUnavailable
+        }
+        return try await MedicationStoreActor(modelContainer: container).fetchPlans()
+    })
 }

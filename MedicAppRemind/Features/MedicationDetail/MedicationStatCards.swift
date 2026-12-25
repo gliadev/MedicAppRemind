@@ -15,8 +15,16 @@ struct MedicationStatCards: View {
     let schedules: [DoseSchedule]
     let stockStatus: StockStatus
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Two columns until Dynamic Type reaches the accessibility sizes; from there each
+    /// card takes the full width so labels like "Pastillas" never hyphenate.
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        let layout: AnyLayout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+
+        layout {
             PillsStatCard(medication: medication, stockStatus: stockStatus)
             DaysStatCard(medication: medication, schedules: schedules, stockStatus: stockStatus)
         }

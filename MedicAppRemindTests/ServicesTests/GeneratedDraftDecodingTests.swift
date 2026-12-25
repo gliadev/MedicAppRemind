@@ -58,7 +58,7 @@ struct GeneratedDraftDecodingTests {
         #expect(generated.pillsPerDose == nil)
         #expect(generated.currentStock == nil)
         #expect(generated.schedule == nil)
-        #expect(!generated.isEmpty)
+        #expect(generated.isEmpty == false)
     }
 
     @Test("Spike fixture: Sintrom — días en español con acentos → Weekday de dominio")
@@ -154,7 +154,8 @@ struct GeneratedDraftDecodingTests {
 
     @Test("Respuesta sin JSON (negativa en prosa) → lanza")
     func proseOutputThrows() {
-        #expect(throws: (any Error).self) {
+        // No braces at all → the extraction guard fails with the single public error.
+        #expect(throws: DraftParserError.couldNotParse) {
             _ = try GeneratedMedicationDraft.decode(fromModelOutput: "I cannot help with that request.")
         }
     }

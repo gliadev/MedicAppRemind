@@ -27,13 +27,16 @@ struct MedicationEntityQueryTests {
         let store = try makeStore()
         let ibuprofeno = makeMedication(id: UUID(), name: "Ibuprofeno", doseLabel: "600 mg")
         let metformina = makeMedication(id: UUID(), name: "Metformina", doseLabel: "850 mg")
-        try await store.upsert(ibuprofeno)
-        try await store.upsert(metformina)
+        try await store.seed(ibuprofeno)
+        try await store.seed(metformina)
         let query = MedicationEntityQuery(store: store)
 
-        let entities = try await query.entities(for: [metformina.id])
+        // An id with no stored medication is skipped, not an error.
+        let entities = try await query.entities(for: [metformina.id, UUID()])
 
-        #expect(entities == [MedicationEntity(metformina)])
+        #expect(entities.map(\.id) == [metformina.id])
+        #expect(entities.map(\.name) == ["Metformina"])
+        #expect(entities.map(\.doseLabel) == ["850 mg"])
     }
 
     @Test("suggestedEntities() lists every stored medication, name-sorted")
@@ -41,8 +44,8 @@ struct MedicationEntityQueryTests {
         let store = try makeStore()
         let ibuprofeno = makeMedication(id: UUID(), name: "Ibuprofeno", doseLabel: "600 mg")
         let metformina = makeMedication(id: UUID(), name: "Metformina", doseLabel: "850 mg")
-        try await store.upsert(metformina)
-        try await store.upsert(ibuprofeno)
+        try await store.seed(metformina)
+        try await store.seed(ibuprofeno)
         let query = MedicationEntityQuery(store: store)
 
         let suggested = try await query.suggestedEntities()

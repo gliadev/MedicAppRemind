@@ -35,6 +35,22 @@ func makeIntakeLog(
     )
 }
 
+extension MedicationStoreActor {
+    /// Test fixture: inserts the medication as-is, with no schedule, and saves.
+    ///
+    /// A medication without a schedule is a real state under CloudKit (its schedule may
+    /// not have synced yet, or `fetchPlans` skipped it as corrupted), so this is not an
+    /// artificial shortcut. Reuses the production `MedicationModel.apply(_:)` mapping.
+    /// Not idempotent: seed each `id` once. Production writes go through
+    /// `upsert(_:schedule:)`, which has its own tests.
+    func seed(_ medication: Medication) throws {
+        let model = MedicationModel()
+        model.apply(medication)
+        modelContext.insert(model)
+        try modelContext.save()
+    }
+}
+
 /// Builds a fresh in-memory `ModelContainer` for the V1 schema.
 ///
 /// `isStoredInMemoryOnly` keeps the store off disk and `cloudKitDatabase: .none`

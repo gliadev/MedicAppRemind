@@ -14,7 +14,7 @@ extension DoseFrequency {
     /// - `.daily`: repeats every day.
     /// - `.everyNHours`: each per-dose event repeats **daily** — the several-times-a-day
     ///   rhythm is expressed by creating one event per anchor time
-    ///   (`DoseSchedule.calendarEventSeeds`), not by the rule. So the rule is daily.
+    ///   (`DoseSchedule.calendarSeriesPlan`), not by the rule. So the rule is daily.
     /// - `.weekdays(days)`: repeats weekly on exactly those days.
     ///
     /// Returns `nil` when the schedule never recurs (`.weekdays([])`, `.everyNHours(≤0)`),
