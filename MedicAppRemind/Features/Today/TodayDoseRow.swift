@@ -40,8 +40,8 @@ struct TodayDoseRow: View {
                     scheduledTime
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 10)
                 .contentShape(.rect)
-                .padding(.vertical, 4)
             } else {
                 // Standard layout: icon | name/dose | status badge
                 HStack(spacing: 14) {
@@ -59,8 +59,8 @@ struct TodayDoseRow: View {
                 }
                 // Without a content shape a plain button only answers on its drawn
                 // pixels, so the gap around the text did nothing (backlog 5).
+                .padding(.vertical, 10)
                 .contentShape(.rect)
-                .padding(.vertical, 4)
             }
         }
         .buttonStyle(.plain)

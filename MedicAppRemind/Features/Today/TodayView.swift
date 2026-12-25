@@ -86,9 +86,6 @@ private struct TodayContentView: View {
                         .foregroundStyle(.secondary)
                         .padding(.horizontal)
 
-                    TodayProgressCard(slots: slots)
-                        .padding(.horizontal)
-
                     if slots.isEmpty {
                         if medications.isEmpty && cloudSyncMonitor?.isSyncing == true {
                             CloudSyncingView()
@@ -100,6 +97,10 @@ private struct TodayContentView: View {
                             )
                         }
                     } else {
+                        // Only with doses: with none it read "¡Todo tomado!" over "Sin tomas hoy".
+                        TodayProgressCard(slots: slots)
+                            .padding(.horizontal)
+
                         // Redrawn at the start of every minute while on screen, so a dose
                         // turns "Atrasada" without leaving and coming back (F11.S7).
                         TimelineView(.everyMinute) { context in

@@ -144,18 +144,6 @@ struct MedicationDetailView: View {
                 Button("Editar") { showingEditor = true }
             }
         }
-        .confirmationDialog(
-            "¿Eliminar \(medication.name)?",
-            isPresented: $showingDeleteConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Eliminar medicamento", role: .destructive) {
-                Task { await delete(medication) }
-            }
-            Button("Cancelar", role: .cancel) {}
-        } message: {
-            Text("Se borrarán también su pauta y su historial de tomas, y dejarán de sonar sus avisos. No se puede deshacer.")
-        }
         .sheet(isPresented: $showingEditor) {
             MedicationEditorView(medication: medication, schedule: schedules.first)
         }
@@ -179,6 +167,20 @@ struct MedicationDetailView: View {
             }
             .disabled(isDeleting || store == nil)
             .accessibilityHint("Pide confirmación antes de eliminar \(medication.name)")
+            // On the button, not the list: on iPad the dialog is a popover anchored to
+            // the view that owns it.
+            .confirmationDialog(
+                "¿Eliminar \(medication.name)?",
+                isPresented: $showingDeleteConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Eliminar medicamento", role: .destructive) {
+                    Task { await delete(medication) }
+                }
+                Button("Cancelar", role: .cancel) {}
+            } message: {
+                Text("Se borrarán también su pauta y su historial de tomas, y dejarán de sonar sus avisos. No se puede deshacer.")
+            }
         }
     }
 
