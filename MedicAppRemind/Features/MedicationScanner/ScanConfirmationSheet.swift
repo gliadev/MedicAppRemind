@@ -74,7 +74,10 @@ struct ScanConfirmationSheet: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityHint(model.doseNeedsUserInput ? "Este medicamento tiene varios principios activos; escribe la dosis en el editor" : "")
+        .accessibilityHint(
+            "Este medicamento tiene varios principios activos; escribe la dosis en el editor",
+            isEnabled: model.doseNeedsUserInput
+        )
     }
 
     @ViewBuilder
