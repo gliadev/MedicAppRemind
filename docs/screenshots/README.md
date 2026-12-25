@@ -11,7 +11,7 @@ cada archivo **manteniendo el nombre**.
 | `03-detalle.png` | **Detalle**: stat cards (pastillas / días), pauta, botón "Registrar toma" | |
 | `04-recordatorio.png` | **Notificación** de toma con acciones rápidas | Mockup si no se puede capturar la notificación real |
 | `05-accesibilidad.png` | Misma pantalla (Hoy o Detalle) con **Dynamic Type AX3–AX5** | Evidencia el enfoque accesibilidad-first |
-| `icon.png` | App Icon (ya copiado de `Assets.xcassets`) | Cabecera del README |
+| `icon.svg` | App Icon (mismas piezas que `AppIcon.icon`, sin efectos de cristal) | Cabecera del README |
 
 ## Cómo generarlas (simulador)
 
