@@ -117,7 +117,7 @@ header.site .wrap {
   color: var(--text);
   text-decoration: none;
 }
-.brand .logo { font-size: 1.4rem; }
+.brand .logo { width: 32px; height: 32px; }
 
 nav.site ul {
   list-style: none;
@@ -542,3 +542,62 @@ footer.site {
   background: var(--bg-alt);
 }
 footer.site a { color: var(--accent); }
+
+/* ---------- El pastillero: colores y trazo del icono ---------- */
+
+body.papel {
+  --bg: #fbf8f1;
+  --bg-alt: #f3eee3;
+  --surface: #ffffff;
+  --text: #0d2f38;
+  --text-secondary: #35535b;
+  --accent: #0b6478;
+  --cta: #0b6478;
+  --cta-contrast: #fbf8f1;
+  --kicker: #0b6478;
+  --ok: #0b6478;
+  --border: #c9d6d3;
+  --focus: #0d2f38;
+  --ambar: #f2a33a;
+  font-size: 1.2rem;
+}
+.papel .band { border-top: 2px solid var(--border); padding: 3rem 0; }
+.papel section h2 { margin-bottom: 1rem; }
+.portada { padding: 3rem 0; }
+.portada h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.2; margin: 2rem 0 1.25rem; }
+.boton {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.75rem 1.6rem;
+  border-radius: 999px;
+  background: var(--cta);
+  color: var(--cta-contrast);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.semana { margin: 0; }
+.semana figcaption { margin-top: 0.75rem; color: var(--text-secondary); font-size: 1rem; }
+.punto { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--ambar); border: 2px solid var(--text); }
+.pastillero {
+  display: grid;
+  grid-template-columns: auto repeat(7, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(0.2rem, 1vw, 0.55rem);
+  padding: clamp(0.5rem, 2vw, 1rem);
+  background: linear-gradient(#1f8a8c, #075a74);
+  border-radius: 1.4rem;
+  color: #ffffff;
+  font-weight: 800;
+}
+.dia { text-align: center; }
+.momento { font-size: clamp(0.7rem, 2.5vw, 0.95rem); padding-right: 0.25rem; }
+.casilla { display: grid; place-items: center; aspect-ratio: 1; background: #fbf8f1; border-radius: 30%; }
+.casilla svg { width: 68%; fill: none; stroke: #0b6478; stroke-width: 70; stroke-linecap: round; stroke-linejoin: round; }
+.casilla path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: trazo 0.3s ease forwards; animation-delay: calc(var(--i) * 0.22s + 0.5s); }
+.casilla i { width: 46%; aspect-ratio: 1; border-radius: 50%; background: var(--ambar); animation: toca 0.6s ease 3.9s both; }
+@keyframes trazo { 1% { opacity: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes toca { from { transform: scale(0); } 70% { transform: scale(1.25); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .casilla path { opacity: 1; stroke-dashoffset: 0; }
+}
