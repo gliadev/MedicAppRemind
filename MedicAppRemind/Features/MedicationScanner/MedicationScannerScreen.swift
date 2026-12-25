@@ -186,6 +186,7 @@ struct MedicationScannerScreen: View {
         } actions: {
             Button("Introducir a mano") { dismiss() }
                 .buttonStyle(.glassProminent)
+                .controlSize(.large)
         }
     }
 
@@ -198,9 +199,11 @@ struct MedicationScannerScreen: View {
             if let settings = URL(string: UIApplication.openSettingsURLString) {
                 Link("Abrir Ajustes", destination: settings)
                     .buttonStyle(.glassProminent)
+                    .controlSize(.large)
             }
             Button("Introducir a mano") { dismiss() }
                 .buttonStyle(.glass)
+                .controlSize(.large)
         }
     }
 

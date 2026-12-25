@@ -117,7 +117,8 @@ struct MedicationEditorView: View {
                 scheduleSection()
                 notificationsSection()
             }
-            .navigationTitle(isNew ? "Nuevo medicamento" : "Editar medicamento")
+            // Short: "Nuevo medicamento" was truncated on iPhone between Cancelar and Guardar.
+            .navigationTitle(isNew ? "Nuevo" : "Editar")
             .navigationBarTitleDisplayMode(.inline)
             .scrollDismissesKeyboard(.interactively)
             .toolbar {
@@ -165,6 +166,8 @@ struct MedicationEditorView: View {
                 Text("Se ha guardado, pero el calendario no se ha podido actualizar. \(reason)")
             }
         }
+        // On iPad the default form sheet cut the schedule off; on iPhone this changes nothing.
+        .presentationSizing(.page)
     }
 
     /// Applies the confirmation sheet's outcome (FX.S5). `.prefill` only fills the open
